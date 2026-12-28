@@ -3,6 +3,7 @@
 const DT = 1 / 60;
 // g: ground [from, to, height]; box: gift [x, y, content]; ck: cookie blocks; pl: thin platforms
 // pl: {x,y,w} + ax/ay/per = moves, cr = crumbles. en: [kind, x, y]. h: hearts [x, y, count, arc?]
+const BOSS_HP = 5; // five thrown strawberries, or three jumps on the head (a jump takes two)
 const CLASSIC = [
   { name: 'حقل الفراولة', theme: 'meadow', goal: 128, cps: [60],
     g: [[0,26,2],[28,44,2],[44,50,3],[50,56,4],[58,80,2],[83,100,2],[100,104,3],[104,108,4],[108,140,2]],
@@ -61,7 +62,7 @@ function mk(name, theme, o, fn) {
     air(w, d) { L.air.push([x, w, h + d + 1.6]); for (let k = 1; k < 4; k++) L.h.push([x + (w >> 1), h + d * k / 3, 1]); x += w; h += d; return b; },
     jel(d) { L.jl.push([x - 3, h]); L.h.push([x - 3, h + 3.4, 1]); h += d; return b; },
     end() { L.goal = x + 6; return b.f(22); },
-    boss(kind, hp) { b.f(7, '!1 S4'); L.arena = [x, x + 22]; L.boss = { kind, hp }; L.en.push(['K', x + 15, h]); L.box.push([x + 11, h + 3, 'S']); L.goal = x + 28; return b.f(44); },
+    boss(kind, hp = BOSS_HP) { b.f(7, '!1 S4'); L.arena = [x, x + 22]; L.boss = { kind, hp }; L.en.push(['K', x + 15, h]); L.box.push([x + 11, h + 3, 'S']); L.goal = x + 28; return b.f(44); },
   };
   fn(b); return L;
 }
@@ -71,40 +72,40 @@ const LEVELS = [
   mk('جسر البسكوت', 'meadow', {}, b => b.f(14, '*4:4 w11').cr(2).f(11, 'S3 k2 k4 w8').cr(3).f(13, '!2 H5 j8 w11').gap(3).f(8, 'w5 *2:3').up(2).f(8, 'b5').cr(4).up(-2).f(15, 'C4 w8 w10 w12').cr(3).f(8, '*2:4').end()),
   mk('نطّة الجيلي', 'meadow', {}, b => b.f(16, '*4:4 w9').jel(4).f(10, 'w6 S4').up(-4).f(12, 'j7 *2:4').jel(5).f(7, 'H3').gap(3).f(10, '!2 b6').up(-3).f(13, 'w6 s3').jel(5).f(8, '*2:4').gap(3).f(9, 'w6').up(-5).f(14, 'q4 ^3:3 w9 w11').end()),
   mk('هروب الدونات', 'meadow', { chase: 4.7 }, b => b.f(22, '*5:5 *14:5').gap(2).f(14, 'S4 w10 *6:3').up(2).f(8, '*2:4').gap(2).f(12, 's6 ^4:4').up(-2).f(16, '!3 w9 *10:5').gap(3).f(10, 'k4 H5 k6').up(1).f(6).up(1).f(6).up(1).f(8, '*2:4').up(-3).f(14, 'w8 s11').gap(3).f(12, '*2:6').end()),
-  mk('الزعيم توتو', 'meadow', {}, b => b.f(16, 'w8 *3:4 w12').gap(3).f(12, 'H4 j8').up(2).f(8, 'b5').cr(2).up(-2).f(10, 'S3 w7 *4:4').boss('hop', 3)),
+  mk('الزعيم توتو', 'meadow', {}, b => b.f(16, 'w8 *3:4 w12').gap(3).f(12, 'H4 j8').up(2).f(8, 'b5').cr(2).up(-2).f(10, 'S3 w7 *4:4').boss('hop')),
 
   CLASSIC[1],
   mk('برك العسل', 'honey', {}, b => b.f(18, '*3:4 ~8:6 *9:4').f(10, 'S3 w7').gap(2).f(16, '~3:5 w10 ~11:4').up(1).f(8, 'b5').gap(3).f(14, '!2 ~5:6 *5:6 H12').f(8, 'j5').jel(4).f(8, 'w5').up(-4).f(16, 'C3 ~6:7 w8 w10 w13').gap(3).f(9, '*2:4').end()),
   mk('مراكب الشمع', 'honey', {}, b => b.f(12, '*4:4 w9').mv(8).f(8, 'S4').mv(9).f(9, 'w6 *2:3').lift(3).f(8, 'b5').mv(8).f(12, '!2 H6 j9').lift(4).f(7, 'w4').up(-4).f(6, '*1:4').mv(10).f(9, 'w5 w7').mv(8).f(6).end()),
   mk('سباق الكيكة', 'honey', { turbo: true }, b => b.f(26, '*6:6 w14 w17 w20 *18:5').gap(4).f(18, 'w6 j10 b13 *5:8').gap(5).f(16, 'w5 w8 s11 *4:6').up(2).f(12, 'w6 *2:6').gap(5).f(18, '!2 w9 w11 w13 *6:8').up(-2).f(16, 'j6 j10 *4:6').gap(5).f(20, 'b6 b9 b12 *5:9').gap(4).f(14, 'w6 w9').end()),
-  mk('الزعيم كستنوه', 'honey', {}, b => b.f(16, 'b9 *3:4 S6').gap(2).f(14, '~4:5 b11 H7').mv(8).f(10, 'b6 *2:4').up(2).f(8, 'w5').up(-2).f(6, '*1:4').boss('roll', 3)),
+  mk('الزعيم كستنوه', 'honey', {}, b => b.f(16, 'b9 *3:4 S6').gap(2).f(14, '~4:5 b11 H7').mv(8).f(10, 'b6 *2:4').up(2).f(8, 'w5').up(-2).f(6, '*1:4').boss('roll')),
 
   CLASSIC[2],
   mk('نفخة الهوا', 'sky', { h0: 3 }, b => b.f(12, '*3:4 w9').air(4, 4).f(10, 'S3 w7').up(-3).f(9, '*2:4').air(6, 5).f(8, 'j5').gap(3).f(9, '!2 H5').up(-4).f(10, 'w5 s7').air(5, 4).f(6, '*1:3').air(5, 3).f(9, 'b6').up(-6).f(12, 'w5 w8').end()),
   mk('السلّم الطاير', 'sky', {}, b => b.f(12, '*3:4 w8').lift(4).f(8, 'S4').lift(4).f(8, 'w5').up(-3).f(6, '*1:4').cr(2).f(9, '!2 H5').lift(4).f(7, 'j4').mv(8).f(7, '*1:4').up(-5).f(10, 'f6').lift(5).f(8, 'b5').up(-4).f(8, 'w5').end()),
   mk('زحمة الغيوم', 'sky', { h0: 3 }, b => b.f(14, 'f11 *3:4').cr(3).f(10, 'S3 f7').gap(3).f(8, 'w5').cr(2).f(12, '!2 f8 H5').up(2).f(8, 'f5').cr(4).up(-2).f(16, 'C3 f8 w9 f12 w13').mv(8).f(10, 'f6 *2:4').end()),
-  mk('الزعيم غيمان', 'sky', { h0: 3 }, b => b.f(14, 'f10 *3:4').air(4, 3).f(9, 'S3 w6').up(-3).f(8, '*2:4').cr(3).f(10, 'f6 H4').boss('slam', 3)),
+  mk('الزعيم غيمان', 'sky', { h0: 3 }, b => b.f(14, 'f10 *3:4').air(4, 3).f(9, 'S3 w6').up(-3).f(8, '*2:4').cr(3).f(10, 'f6 H4').boss('slam')),
 
   mk('أول زحلقة', 'ice', { ice: true }, b => b.f(24, '*4:5 *13:5 w18').gap(2).f(16, 'S4 w11 *6:3').up(1).f(10, '*2:4').gap(3).f(16, '!2 j9 H5').up(2).f(9, 'w6').up(-2).f(14, 's8 ^6:4').gap(3).f(16, 'w6 w12 *2:4').end()),
   mk('المصاصات الطايحة', 'ice', { ice: true }, b => b.f(20, '*3:4 i11 i16').f(12, 'S3 i8').gap(2).f(16, 'i4 i7 i12 *3:8').up(2).f(10, 'w6 i4').gap(3).f(14, '!2 H5 i9 i12').up(-2).f(18, 'C3 i7 w9 i11 w13 i15 *6:8').gap(3).f(12, 'i5 i8').end()),
   mk('الهروب المزحلق', 'ice', { ice: true, chase: 4.4 }, b => b.f(26, '*5:6 *15:6').gap(2).f(18, 'S5 *8:6').up(2).f(12, '*2:5').up(-2).f(16, 's8 ^6:4').gap(3).f(18, '!3 *7:6 w13').up(1).f(8).up(1).f(10, '*2:5').gap(3).f(16, 'H5 s11').up(-2).f(16, '*3:8').gap(3).f(12, '*2:4').end()),
   mk('جزر الثلج', 'ice', { ice: true }, b => b.f(14, '*3:4 w10').mv(8).f(10, 'S4 i7').lift(3).f(9, 'w5').mv(9).f(12, '!2 H6 j9').cr(3).f(9, 'b6').up(-3).f(8, '*2:4').mv(9).f(12, 'i4 w8').gap(3).f(8).end()),
-  mk('الزعيم جيلوه', 'ice', { ice: true }, b => b.f(18, 'j9 *3:4 S5').gap(3).f(14, 'j6 i9 H4').up(2).f(9, 'j5').up(-2).f(10, '*2:5').boss('split', 3)),
+  mk('الزعيم جيلوه', 'ice', { ice: true }, b => b.f(18, 'j9 *3:4 S5').gap(3).f(14, 'j6 i9 H4').up(2).f(9, 'j5').up(-2).f(10, '*2:5').boss('split')),
 
   mk('جاذبية القمر', 'night', { grav: .5 }, b => b.f(14, '*4:4 w10').gap(6).f(9, 'S4').up(5).f(9, 'w6').gap(7).f(8, '*2:4').up(-4).f(10, 'f7').gap(7).f(12, '!2 H5 j9').up(5).f(8, 'b5').up(1).f(6).gap(8).up(-5).f(12, 'w5 w9').gap(6).f(9, '*2:4').end()),
   mk('أضواء العيد', 'night', {}, b => b.f(14, '*3:4 w10').tg(2).f(10, 'S3 w7').tg(3).f(12, '!2 H5 j9').up(2).f(7).tg(4).up(-2).f(12, 'w5 b9').tg(3).f(10, '*2:4').end()),
   mk('مطر النجوم', 'night', {}, b => b.f(20, '*3:4 r10 r15 *9:6').f(12, 'S2 r7').gap(3).f(16, 'r4 w8 r12 *4:8').up(2).f(10, 'r5').mv(8).f(14, '!2 H5 r9 r12').up(-2).f(18, 'C3 r6 w8 r10 w12 r14 *6:8').gap(3).f(14, 'r4 r8 r11').end()),
   mk('الهروب الكبير', 'night', { chase: 5 }, b => b.f(24, '*5:6 *14:6').gap(3).f(14, 'S5 w10').up(2).f(9, '*2:4').cr(2).f(12, 's6 ^4:4').up(-2).f(18, '!3 w9 *10:5').jel(4).f(9, '*2:4').up(-4).f(12, 'H4 r9').gap(3).f(12, 'w7 s9').up(2).f(8).cr(3).f(14, '*2:8').gap(3).f(12, '*2:5').end()),
-  { ...CLASSIC[3], boss: { kind: 'king', hp: 5 } },
+  { ...CLASSIC[3], boss: { kind: 'king', hp: BOSS_HP } },
 ];
-for (const L of LEVELS) { L.st ||= []; L.air ||= []; if (L.arena && !L.boss) L.boss = { kind: 'hop', hp: 3 }; }
+for (const L of LEVELS) { L.st ||= []; L.air ||= []; if (L.arena && !L.boss) L.boss = { kind: 'hop', hp: BOSS_HP }; }
 const tgOn = (q, t) => (t + q.tg * 1.5) % 3 < 1.9;
 
 const SIZE = { i: [.5,.95], r: [.7,.7],  w: [.9,.75], j: [.9,.85], b: [.9,.8], f: [.95,.8], K: [2.3,2.1], S: [.8,.8], C: [.9,.8] };
 
 function newEnts(L) {
   return L.en.map(([k, x, y]) => ({ k, x, y, x0: x, y0: y, px: x, py: y, vx: k === 'b' ? -1.1 : -1.5, vy: 0, w: SIZE[k][0], h: SIZE[k][1],
-    on: false, gr: true, t: x % 1, hp: k === 'K' ? L.boss.hp : 1, hurt: 0, dead: false, m: 0, c: 0, berry: 0 }));
+    on: false, gr: true, t: x % 1, hp: k === 'K' ? L.boss.hp : 1, hurt: 0, dead: false, m: 0, c: 0 }));
 }
 
 function newSim(i, who = 0) {
@@ -237,7 +238,7 @@ function step(S, inp) {
     else {
       if (e.k === 'j') { if (e.gr) { e.vx = 0; if (e.t > 1.2) { e.t = 0; e.vy = 12; e.vx = (e.dir = e.dir || -1) * 2.4; } } }
       if (e.k === 'K') {
-const kd = L.boss.kind, sp = Math.min(e.hp, 3), side = Math.sign(p.x - e.x || 1);
+const kd = L.boss.kind, sp = Math.ceil(Math.min(e.hp, 5) / 2), side = Math.sign(p.x - e.x || 1);
         if (kd === 'slam') { // m: 0 hover, 1 aim, 2 drop, 3 rest
           const gy = groundAt(S, e.x);
           if (e.m === 0) { e.vy = 40 * DT + (gy + 5 - e.y) * 3; e.vx = Math.max(-1, Math.min(1, p.x - e.x)) * (5.6 - sp * .5); if (e.t > 2) { e.m = 1; e.t = 0; } }
@@ -281,16 +282,16 @@ const kd = L.boss.kind, sp = Math.min(e.hp, 3), side = Math.sign(p.x - e.x || 1)
   if (S.bossDead && p.x > L.goal - .4) { S.won = true; emit(S, 'win', p.x, p.y); }
 }
 
-// One hit on a monster. A boss that survives goes back to its first move; the jelly boss also splits.
-function damage(S, L, e) {
-  e.hp--; e.hurt = 1.3;
-  if (e.hp <= 0) { e.dead = true; if (e.k === 'K') { S.bossDead = true; emit(S, 'bossDead', e.x, e.y + 1); } return; }
+// One hit on a monster. On a boss a strawberry takes one heart and only staggers it, so five quick throws are enough.
+// A jump or a cake ram takes two and sends it back to its first move. The jelly boss splits after a jump, or once at half health.
+function damage(S, L, e, berry = false) {
+  const K = e.k === 'K'; e.hp = Math.max(0, e.hp - (K && !berry ? 2 : 1)); e.hurt = Math.max(e.hurt, K && berry ? .25 : 1.3);
+  if (e.hp <= 0) { e.dead = true; if (K) { S.bossDead = true; emit(S, 'bossDead', e.x, e.y + 1); } return; }
   if (e.k !== 'K') return;
-  if (e.m) { e.m = L.boss.kind === 'slam' ? 3 : 0; e.t = 0; e.c = 0; }
-  if (L.boss.kind === 'split') for (const d of [-1, 1]) S.ents.push({ k: 'j', x: Math.max(L.arena[0] + 1, Math.min(L.arena[1] - 1, e.x + d * 2)), y: e.y + 1, px: e.x, py: e.y, y0: groundAt(S, e.x), vx: 0, vy: 6, w: .9, h: .85, on: true, gr: false, t: 0, hp: 1, hurt: .8, dead: false, dir: d, m: 0, c: 0 });
+  if (e.m && !berry) { e.m = L.boss.kind === 'slam' ? 3 : 0; e.t = 0; e.c = 0; }
+  if (L.boss.kind === 'split' && (!berry || e.hp === 3)) for (const d of [-1, 1]) S.ents.push({ k: 'j', x: Math.max(L.arena[0] + 1, Math.min(L.arena[1] - 1, e.x + d * 2)), y: e.y + 1, px: e.x, py: e.y, y0: groundAt(S, e.x), vx: 0, vy: 6, w: .9, h: .85, on: true, gr: false, t: 0, hp: 1, hurt: .8, dead: false, dir: d, m: 0, c: 0 });
 }
-// Thrown strawberries: a flat arc that splats on the first thing it meets. Four hits cost a boss one heart.
-const SHOT_HITS = 4;
+// Thrown strawberries: a flat arc that splats on the first thing it meets.
 function shots(S, L, inp) {
   const p = S.p; p.cd = Math.max(0, p.cd - DT);
   if (inp.f && p.cd <= 0) { p.cd = .32; S.shots.push({ x: p.x + p.face * .45, y: p.y + p.h * .55, px: p.x, py: p.y + p.h * .55, vx: p.face * 13 + p.vx * .4, vy: 3, t: 0 }); emit(S, 'throw', p.x, p.y); }
@@ -301,8 +302,7 @@ function shots(S, L, inp) {
     for (const e of S.ents) {
       if (e.dead || !e.on || 'irSC'.includes(e.k) || Math.abs(e.x - b.x) > e.w / 2 + .22 || b.y > e.y + e.h + .2 || b.y < e.y - .2) continue;
       b.gone = true; emit(S, 'splat', b.x, b.y);
-      if (e.k !== 'K') { damage(S, L, e); emit(S, 'bonk', e.x, e.y + e.h / 2, e.k); }
-      else if (e.hurt <= 0 && e.m !== 4 && ++e.berry >= SHOT_HITS) { e.berry = 0; damage(S, L, e); emit(S, 'bonk', e.x, e.y + 1, 'K'); }
+      damage(S, L, e, true); emit(S, 'bonk', e.x, e.y + (e.k === 'K' ? 1 : e.h / 2), e.k);
       break;
     }
   }
