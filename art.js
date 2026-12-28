@@ -117,7 +117,8 @@ const eyes = (y, z, d, r = .07, brow = '#3a1c28') => [-1, 1].flatMap(s => [[ball
   [cap(r * .24, r * 1.7), brow, s * d, y + r * 1.5, z + .02, { o: 0, r: [0, 0, Math.PI / 2 + s * .4] }]]);
 function monster(k, boss) {
   if (k === 'S') return mStraw(); if (k === 'C') return mCake();
-  const [c1, c2, c3] = { hop: ['#5b4bc4', '#b9aef5', '#3d2f96'], roll: ['#b8622b', '#f3c07f', '#7d3d17'], slam: ['#6fb8ee', '#e4f5ff', '#3f7fb8'], split: ['#5cc96a', '#cff5c4', '#2f8a45'], king: ['#c23a6b', '#ffc1d6', '#7f1d44'] }[boss] || [];
+  const [c1, c2, c3] = { hop: ['#5b4bc4', '#b9aef5', '#3d2f96'], roll: ['#b8622b', '#f3c07f', '#7d3d17'], slam: ['#6fb8ee', '#e4f5ff', '#3f7fb8'], split: ['#5cc96a', '#cff5c4', '#2f8a45'], king: ['#c23a6b', '#ffc1d6', '#7f1d44'],
+    gum: ['#ff6fae', '#ffd0e4', '#c23a7d'], spit: ['#ff7a4d', '#ffe0b8', '#c9482a'], fan: ['#8b5cf0', '#ffe27a', '#e2467e'], dig: ['#d79a4a', '#fbe3b0', '#8f5a22'], final: ['#3d3a8c', '#9fe8ff', '#ff5ca8'] }[boss] || [];
   return proto('m' + k + (k === 'K' ? boss : ''), () => ({
     i: () => bake([[cone(.24, .85, 14), '#9fe6ff', 0, .42, 0, { r: [Math.PI, 0, 0] }], [ball(.26, 1, .55, 1), '#ff9dc4', 0, .85, 0], [cap(.05, .4), '#fff', 0, 1.2, 0]]),
     r: () => bake([[ball(.24), '#ffd23f', 0, .35, 0], ...[0, 1, 2, 3, 4].map(i => { const a = i * 1.2566; return [cone(.17, .32, 10), '#ffd23f', Math.sin(a) * .28, .35 + Math.cos(a) * .28, 0, { r: [0, 0, -a] }]; }), [ball(.035), '#3a1c28', -.08, .38, .22, { o: 0 }], [ball(.035), '#3a1c28', .08, .38, .22, { o: 0 }]]),
@@ -128,7 +129,14 @@ function monster(k, boss) {
     b: () => bake([[ball(.36, 1, .95, .95), '#e2622f', 0, .42, 0], ...[...Array(26)].map((_, i) => { const y = 1 - (i + .5) / 13 * .82, a = i * 2.4, r = Math.sqrt(Math.max(0, 1 - y * y)), v = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
       const e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v)); return [cone(.075, .24, 7), '#ffe1a8', v.x * .42, .42 + v.y * .4, v.z * .42, { r: [e.x, e.y, e.z] }]; }), ...eyes(.42, .42, .13, .085)]),
     f: () => bake([[ball(.32), '#8fd3ff', 0, .4, 0], [ball(.23), '#8fd3ff', -.3, .33, 0], [ball(.23), '#8fd3ff', .3, .33, 0], [ball(.2), '#8fd3ff', .12, .64, 0], ...eyes(.44, .3, .13, .08), [ball(.05, 1.3, 1, .5), '#3a1c28', 0, .25, .31, { o: 0 }]]),
-    K: () => bake([[ball(1.12, 1, .9, .85), c1, 0, 1, 0], [ball(.7, 1, .75, .5), c2, 0, .72, .62, { o: 0 }], ...[-1, 1].flatMap(s => [[ball(.32, 1, .55, 1.4), c3, s * .5, .15, .25], [cone(.2, .5), '#ffe1a8', s * .72, 1.85, 0, { r: [0, 0, -s * .5] }]]), ...eyes(1.28, .88, .36, .2),
+    o: () => bake([[ball(.32), '#3fa95a', 0, .3, 0], ...[0, 1, 2, 3].map(i => [ring(.315, .03), '#1f6b38', 0, .3, 0, { o: 0, r: [0, i * .785, 0] }])]),
+    K: () => bake([...({
+      gum: [[ball(.42), '#ffb3d6', .55, .75, .8, { o: 0 }]],
+      spit: [-1, 1].flatMap(s => [[ball(.36, 1, .8, .8), c1, s * 1.35, .95, .45], [cone(.2, .5), c3, s * 1.45, 1.35, .45, { r: [0, 0, s * .5] }], [cone(.16, .42), c3, s * 1.18, 1.3, .45, { r: [0, 0, -s * .3] }]]),
+      fan: [-1, 1].flatMap(s => [[cone(.34, 1), s < 0 ? '#e2467e' : '#3fa9f5', s * .75, 2.05, 0, { r: [0, 0, -s * 1] }], [ball(.16), '#ffd23f', s * 1.2, 2.32, 0]]),
+      dig: [-1, 1].flatMap(s => [[ball(.3, 1, .7, 1), c3, s * 1.05, .5, .6], ...[-1, 0, 1].map(k => [cone(.07, .3, 8), '#fff', s * 1.05 + k * .15, .42, .95, { r: [1.5, 0, 0] }])]),
+      final: [[cone(1.05, 1.9, 24), '#ff5ca8', 0, .95, -.55, { r: [-.25, 0, 0] }], ...[0, 1, 2, 3, 4].map(i => [ball(.1), '#ffd23f', Math.sin(i * 1.257 + .6) * .95, .55 + i % 2 * .9, .42, { o: 0 }])],
+    }[boss] || []), [ball(1.12, 1, .9, .85), c1, 0, 1, 0], [ball(.7, 1, .75, .5), c2, 0, .72, .62, { o: 0 }], ...[-1, 1].flatMap(s => [[ball(.32, 1, .55, 1.4), c3, s * .5, .15, .25], [cone(.2, .5), '#ffe1a8', s * .72, 1.85, 0, { r: [0, 0, -s * .5] }]]), ...eyes(1.28, .88, .36, .2),
       [ball(.25, 1.3, .5, .4), '#3a1c28', 0, .82, .93, { o: 0 }], ...[-1, 1].map(s => [cone(.06, .14), '#fff', s * .16, .83, 1.02, { o: 0, r: [Math.PI, 0, 0] }]),
       [ring(.42, .09), '#ffc531', 0, 2, 0, { r: [Math.PI / 2, 0, 0] }], ...[0, 1, 2, 3, 4].map(i => [cone(.11, .34, 8), '#ffc531', Math.sin(i * 1.257) * .42, 2.18, Math.cos(i * 1.257) * .42])]),
   })[k]());
@@ -147,6 +155,11 @@ function flag() { const g = new T.Group(); g.add(bake([[new T.CylinderGeometry(.
 
 // ---------- worlds ----------
 const THEMES = {
+  factory: { sky: ['#ffd05c', '#fff6d8'], fog: '#fff0c8', top: '#63cdda', drip: '#3fb4c6', cake: ['#ff8fa3', '#e8657f', '#fff4d6'], sea: '#ff9fc0', hills: ['#ff9f6b', '#ffc24d', '#f47f8f'], sun: '#fff6de', amb: 1.25, key: 2.2 },
+  beach: { sky: ['#38b6f0', '#d5fbff'], fog: '#c9f4fa', top: '#ffe08f', drip: '#ffcf66', cake: ['#ff6b6b', '#e04f58', '#7ed67a'], sea: '#4fd0dd', hills: ['#5cc98a', '#3fb6a8', '#8adf9a'], sun: '#fffbe6', amb: 1.3, key: 2.3 },
+  fair: { sky: ['#4a3fb8', '#ff9ec4'], fog: '#c98ad0', top: '#ff5f7e', drip: '#fff', cake: ['#fff0dc', '#ffd23f', '#3fa9f5'], sea: '#7a5ad0', hills: ['#8a5fd6', '#b06ad8', '#6b52c8'], sun: '#ffe9f4', amb: 1.3, key: 2.0 },
+  desert: { sky: ['#ff9a5c', '#ffe9b8'], fog: '#ffdcaa', top: '#f2b45a', drip: '#c9722e', cake: ['#a8562c', '#8a4222', '#ffd48a'], sea: '#f7cf86', hills: ['#e8955a', '#f0b26a', '#d67f4c'], sun: '#fff0d0', amb: 1.25, key: 2.3 },
+  space: { dark: 1, sky: ['#0b1038', '#3b2f8f'], fog: '#2a2a78', top: '#c58bff', drip: '#a566f0', cake: ['#3550b8', '#2a3f96', '#6ff0e0'], sea: '#1a1f5c', hills: ['#2f3a94', '#4a3aa8', '#24408a'], sun: '#dfe4ff', amb: 1.35, key: 1.8 },
   ice: { sky: ['#7fd8e8', '#fff0f6'], fog: '#e6f7fb', top: '#b9f2e3', drip: '#97e6d3', cake: ['#eab86f', '#cf9650', '#ff9dc4'], sea: '#cfeefa', hills: ['#ffc2dc', '#c9f0dc', '#fff0c9'], sun: '#fff8f0', amb: 1.25, key: 2.2 },
   meadow: { sky: ['#5cc3f2', '#d9f4ff'], fog: '#cdeeff', top: '#ff9dbb', drip: '#ff86aa', cake: ['#ffe0a3', '#f6c67a', '#ff5c7f'], sea: '#ffc2d4', hills: ['#8ed66b', '#6cc36f', '#a9e08a'], sun: '#fff3d6', amb: 1.25, key: 2.3 },
   honey: { sky: ['#ffb54d', '#fff0c2'], fog: '#ffe3a3', top: '#ffb31f', drip: '#f59a0c', cake: ['#c98548', '#a86634', '#ffe6a6'], sea: '#ffcf4a', hills: ['#d98a3a', '#b8b04a', '#e8b04f'], sun: '#ffe9bd', amb: 1.2, key: 2.2 },
@@ -178,24 +191,48 @@ function decor(th, kind, R) {
     ? [[cone(.34 * s, .95 * s), '#e0a458', 0, .48 * s, 0, { r: [Math.PI, 0, 0] }], [ball(.4 * s), '#ff9dc4', 0, 1.05 * s, 0], [ball(.32 * s), '#fff4d6', 0, 1.5 * s, 0], [ball(.09), '#f2304f', 0, 1.85 * s, 0]]
     : [[cap(.05, 1.1), '#fff', 0, .6, 0], [new T.CylinderGeometry(.42 * s, .42 * s, .16, 28), '#ff7fb0', 0, 1.5, 0, { r: [Math.PI / 2, 0, 0] }], [ring(.24 * s, .045), '#fff', 0, 1.5, .08, { o: 0 }]];
   if (kind === 'sky') return [[ball(.45 * s), '#fff', 0, .3, 0], [ball(.35 * s), '#fff', .45, .22, 0], [ball(.32 * s), '#fff', -.42, .22, .05], ...(R() < .5 ? [[cap(.04, .8), '#ffc531', 0, 1.1, 0], [heartGeo(.5, .15), '#ff7fa6', 0, 1.75, 0]] : [])];
+  if (kind === 'factory') return R() < .5
+    ? [[new T.CylinderGeometry(.3 * s, .38 * s, 1.5, 20), '#e8657f', 0, .75, 0], [new T.CylinderGeometry(.42 * s, .42 * s, .2, 20), '#fff4d6', 0, 1.5, 0], [ball(.26), '#fff', .1, 1.95, 0], [ball(.2), '#fff', .38, 2.25, 0]]
+    : [[new T.CylinderGeometry(.5 * s, .5 * s, .28, 10), '#ffc24d', 0, .55 * s, 0, { r: [Math.PI / 2, 0, 0] }], ...[...Array(8)].map((_, i) => [rbox(.2, .2, .26, .04), '#ffc24d', Math.cos(i * .785) * .56 * s, .55 * s + Math.sin(i * .785) * .56 * s, 0, { r: [0, 0, i * .785] }]), [new T.CylinderGeometry(.18, .18, .34, 14), '#e8657f', 0, .55 * s, 0, { o: 0, r: [Math.PI / 2, 0, 0] }]];
+  if (kind === 'beach') return R() < .5
+    ? [[cap(.1, 1.7), '#b9793f', 0, .95, 0, { r: [0, 0, -.12] }], ...[0, 1, 2, 3, 4].map(i => [ball(.62 * s, 1, .2, .45), i % 2 ? '#3fae5c' : '#54c46c', .12 + Math.cos(i * 1.257) * .5, 1.95 - i % 2 * .1, Math.sin(i * 1.257) * .3, { r: [0, -i * 1.257, -.3] }]), [ball(.13), '#8a4f28', .2, 1.75, .25]]
+    : [[cap(.04, 1.5), '#fff', 0, .8, 0], ...[...Array(8)].map((_, i) => [new T.SphereGeometry(.95 * s, 5, 8, i * Math.PI / 4, Math.PI / 4, 0, 1.2).scale(1, .7, 1), i % 2 ? '#fff' : '#ff6b6b', 0, 1.05, 0]), [ball(.08), '#ffd23f', 0, 1.05 + .68 * s, 0]];
+  if (kind === 'fair') return R() < .5
+    ? [[new T.CylinderGeometry(.7 * s, .7 * s, .95, 16), '#fff0dc', 0, .5, 0], [cone(.95 * s, .8), '#ff5f7e', 0, 1.35, 0], [ball(.1), '#ffd23f', 0, 1.8, 0], ...[-.4, 0, .4].map(x => [rbox(.16, .9, .1, .03), '#3fa9f5', x * s, .5, .68 * s, { o: 0 }])]
+    : [[-.35, 1.7, '#ff5f7e'], [.05, 2.15, '#ffd23f'], [.42, 1.75, '#3fa9f5']].flatMap(([x, y, c]) => [[cap(.015, y - .5), '#fff', x * .6, y / 2, 0, { o: 0 }], [ball(.3 * s, 1, 1.15, 1), c, x, y, 0]]);
+  if (kind === 'desert') return R() < .5
+    ? [[cap(.24 * s, 1.1), '#5fb26a', 0, .75, 0], [cap(.13, .35), '#5fb26a', .48, .95, 0], [cap(.11, .3), '#5fb26a', .3, .75, 0, { r: [0, 0, 1.57] }], [cap(.12, .3), '#5fb26a', -.45, 1.2, 0], [cap(.1, .25), '#5fb26a', -.3, 1.02, 0, { r: [0, 0, 1.57] }], [ball(.12), '#ff7fb0', 0, 1.55 + .1 * s, 0]]
+    : [[ball(.6 * s, 1.2, .8, .9), '#c9722e', 0, .25, 0], [ball(.4 * s, 1.1, .8, 1), '#e0944a', .5, .2, .15], [ball(.3 * s, 1.2, .35, 1), '#ffd48a', -.05, .68 * s, 0, { o: 0 }]];
+  if (kind === 'space') return R() < .5
+    ? [[cap(.04, 1), '#8fa0ff', 0, .55, 0], [ball(.4 * s), ['#ff9d5c', '#6ff0e0', '#ff7fc0'][R() * 3 | 0], 0, 1.5, 0], [ring(.62 * s, .06), '#ffe27a', 0, 1.5, 0, { r: [1.25, .3, 0] }]]
+    : [[0, .5], [.32, .32], [-.3, .28]].map(([x, h], i) => [cone(.18, h * 2.4 * s, 6), ['#6ff0e0', '#ff7fc0', '#8fa0ff'][i], x, h * 1.2 * s, 0, { r: [0, 0, -x * .6] }]);
   return R() < .5 ? [[cap(.06, 1.5), '#2b1f63', 0, .8, 0], [ball(.28, 1, 1.15, 1), '#ffe27a', 0, 1.8, 0], [new T.CylinderGeometry(.2, .24, .1, 14), '#2b1f63', 0, 2.12, 0]]
     : [[ball(.45 * s, 1.1, .8, 1), '#3aa89a', 0, .3, 0], ...[[-.2, .5], [.25, .55], [.05, .25]].map(a => [ball(.08), '#ff9be0', a[0], a[1], .42 * s, { o: 0 }])];
 }
 function buildWorld(i) {
-  const L = LEVELS[i], th = THEMES[L.theme], g = new T.Group(), R = rnd(77 + i), end = L.g[L.g.length - 1][1];
+  const L = LEVELS[i], th = THEMES[L.theme], dark = L.theme === 'night' || th.dark, g = new T.Group(), R = rnd(77 + i), end = L.g[L.g.length - 1][1];
   L.g.forEach(([a, b, h], n) => { g.add(slab(th, a, b, h, R));
     for (let x = a + 1.2; x < b - 1; x += 3.2 + R() * 3) { const d = bake(decor(th, L.theme, R)); d.position.set(x, h, -1.35); d.scale.setScalar(.8); g.add(d); (g.userData.decor ||= []).push(d); } });
   for (const [x, y] of L.sp) { const m = mBramble(); m.position.set(x + .5, y, 0); g.add(m); }
-  for (const [a, b, y] of L.st) g.add(bake([[ball(1, (b - a) / 2, .07, 1), '#d67a00', (a + b) / 2, y, .15, { o: 0 }], ...[.2, .5, .78].map((k, i) => [ball(.13), '#ffcf5c', a + (b - a) * k, y + .03, .4 - i * .3, { o: 0 }])], false));
-  g.userData.air = L.air.flatMap(([x, w, y]) => [0, 1, 2, 3, 4].map(k => { const m = new T.Mesh(ring(w / 2 - .3, .07).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6 })); m.position.set(x + w / 2, 0, -.2); m.userData = { y0: -1, y1: y, k: k / 5 }; g.add(m); return m; }));
+  for (const [a, b, y] of L.st) g.add(bake([[ball(1, (b - a) / 2, .07, 1), L.theme === 'beach' ? '#e0a83c' : L.theme === 'desert' ? '#8f4a1c' : '#d67a00', (a + b) / 2, y, .15, { o: 0 }], ...[.2, .5, .78].map((k, i) => [ball(.13), '#ffcf5c', a + (b - a) * k, y + .03, .4 - i * .3, { o: 0 }])], false));
+  const ud = g.userData, glow = (c, o = 1) => new T.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o === 1 });
+  ud.belt = L.bt.flatMap(([a, b, y, d]) => { const w = b - a; g.add(bake([[rbox(w, .14, 2.3, .06), '#4b4f73', a + w / 2, y + .02, .1], ...[a + .1, b - .1].map(x => [new T.CylinderGeometry(.16, .16, 2.4, 14), '#ffc531', x, y, .1, { r: [Math.PI / 2, 0, 0] }])]));
+    return [...Array(Math.floor(w / 1.3))].map((_, k, l) => { const m = new T.Mesh(new T.CircleGeometry(.34, 3).rotateZ(d < 0 ? Math.PI : 0).rotateX(-Math.PI / 2), glow('#ffd23f')); m.userData = { a: a + .4, w: w - .8, k: k / l.length, d }; m.position.set(a, y + .11, .45); g.add(m); return m; }); });
+  ud.fount = L.air.filter(a => a[3]).map(([x, w, y]) => { const m = new T.Mesh(new T.CylinderGeometry(w / 2 - .35, w / 2 - .7, 1, 24, 1, true).translate(0, .5, 0), glow('#8fe6ff', .5)); m.material.side = T.DoubleSide; m.position.set(x + w / 2, -1.1, -.25); m.userData.h = y - .4; g.add(m);
+    const top = bake([-1, 0, 1].map(k => [ball(.55), '#f2fdff', k * (w / 2 - .7), 0, 0, { o: 0 }]), false); g.add(top); m.userData.top = top; top.position.set(x + w / 2, 0, -.2); return m; });
+  ud.portal = L.pt.flatMap(([x, y, x2, y2]) => [[x, y, '#ff5ca8', '#ffd0ea'], [x2, y2, '#3fd8f0', '#d2fbff']].map(([X, Y, c, c2]) => { const m = bake([[ring(.95, .16), c, 0, 0, 0], ...[0, 1, 2, 3, 4, 5].map(i => [ball(.12), '#ffd23f', Math.cos(i * 1.047) * .95, Math.sin(i * 1.047) * .95, .14, { o: 0 }])]); m.add(new T.Mesh(new T.CircleGeometry(.86, 32), glow(c2, .75))); m.scale.y = 1.15; m.position.set(X, Y + 1.12, -.45); g.add(m); return m; }));
+  ud.wheel = L.wh.map(([x, y, r]) => { const m = bake([[ring(r, .09), '#ffd23f', 0, 0, 0], [ball(.34), '#ff5f7e', 0, 0, .1], ...[0, 1, 2, 3].map(k => [cap(.05, r * 2 - .2), '#fff', 0, 0, 0, { r: [0, 0, k * Math.PI / 4] }])]); m.position.set(x, y, -1.15); g.add(m); return m; });
+  ud.wind = L.wind ? [...Array(16)].map((_, k) => { const m = new T.Mesh(new T.PlaneGeometry(1.3 + R() * 1.6, .06), glow('#fff', .7)); m.userData = { x: R() * 40, y: R() * 9, v: 15 + R() * 8 }; m.position.z = 1.2 + R(); g.add(m); return m; }) : [];
+  g.userData.air = L.air.flatMap(([x, w, y, gey]) => gey ? [] : [0, 1, 2, 3, 4].map(k => { const m = new T.Mesh(ring(w / 2 - .3, .07).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6 })); m.position.set(x + w / 2, 0, -.2); m.userData = { y0: -1, y1: y, k: k / 5 }; g.add(m); return m; }));
   const far = new T.Group(); g.add(far);
   for (let x = -20; x < end + 20; x += 7) for (let k = 0; k < 3; k++) {
     const r = 3.4 + R() * 3, m = bake([[ball(r, 1.3, 1, .8), th.hills[(k + (x / 7 | 0)) % 3 | 0] || th.hills[k]]], false); if (L.theme === 'sky') m.scale.y = .7; m.position.set(x + R() * 6, -1.6 - k * .2, -9 - k * 7); far.add(m);
   }
-  for (let x = -20; x < end + 30; x += 6.5) { const c = L.theme === 'night' ? '#8c79d6' : '#ffffff', s = .7 + R() * .8, m = bake([[ball(1.1), c, 0, 0, 0, { o: 0 }], [ball(.8), c, 1.1, -.2, 0, { o: 0 }], [ball(.75), c, -1.1, -.25, 0, { o: 0 }], [ball(.6), c, .5, .6, 0, { o: 0 }]], false); m.position.set(x, 9 + R() * 8, -16 - R() * 12); m.scale.set(s * 1.2, s, s * .6); m.userData.drift = .1 + R() * .25; m.userData.x = x; g.add(m); (g.userData.clouds ||= []).push(m); }
-  if (L.theme === 'night') for (let k = 0; k < 90; k++) { const m = new T.Mesh(geoCache.star ||= new T.SphereGeometry(.09, 6, 5), geoCache.starM ||= new T.MeshBasicMaterial({ color: '#fff6c9', fog: false })); geoCache.star.keep = true; m.position.set(-15 + R() * (end + 40), 6 + R() * 22, -34); m.scale.setScalar(.6 + R() * 1.6); g.add(m); }
-  const orb = new T.Mesh(new T.SphereGeometry(2.6, 32, 20), new T.MeshBasicMaterial({ color: L.theme === 'night' ? '#fff3c4' : '#fffbe0', fog: false })); g.add(orb); g.userData.orb = orb;
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = th.sea; x.fillRect(0, 0, 128, 128); x.strokeStyle = L.theme === 'night' ? 'rgba(150,130,230,.5)' : 'rgba(255,255,255,.75)'; x.lineWidth = 6; x.lineCap = 'round';
+  for (let x = -20; x < end + 30; x += 6.5) { const c = dark ? (th.dark ? '#5a62c8' : '#8c79d6') : '#ffffff', s = .7 + R() * .8, m = bake([[ball(1.1), c, 0, 0, 0, { o: 0 }], [ball(.8), c, 1.1, -.2, 0, { o: 0 }], [ball(.75), c, -1.1, -.25, 0, { o: 0 }], [ball(.6), c, .5, .6, 0, { o: 0 }]], false); m.position.set(x, 9 + R() * 8, -16 - R() * 12); m.scale.set(s * 1.2, s, s * .6); m.userData.drift = .1 + R() * .25; m.userData.x = x; g.add(m); (g.userData.clouds ||= []).push(m); }
+  if (dark) { const m = new T.InstancedMesh(new T.SphereGeometry(.09, 6, 5), geoCache.starM ||= new T.MeshBasicMaterial({ color: '#fff6c9', fog: false }), 90), M = new T.Matrix4(); m.frustumCulled = false; // one draw call for all the stars
+    for (let k = 0; k < 90; k++) { const s = .6 + R() * 1.6; M.makeScale(s, s, s).setPosition(-15 + R() * (end + 40), 6 + R() * 22, -34); m.setMatrixAt(k, M); } g.add(m); }
+  const orb = new T.Mesh(new T.SphereGeometry(2.6, 32, 20), new T.MeshBasicMaterial({ color: th.dark ? '#ffb38a' : dark ? '#fff3c4' : '#fffbe0', fog: false })); if (th.dark) orb.add(new T.Mesh(ring(3.9, .22).rotateX(1.2), new T.MeshBasicMaterial({ color: '#ffe27a', fog: false }))); g.add(orb); g.userData.orb = orb;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = th.sea; x.fillRect(0, 0, 128, 128); x.strokeStyle = dark ? 'rgba(150,130,230,.5)' : 'rgba(255,255,255,.75)'; x.lineWidth = 6; x.lineCap = 'round';
   for (const [a, b, w] of [[18, 26, 34], [78, 58, 30], [30, 96, 42]]) { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + w / 2, b - 10, a + w, b); x.stroke(); }
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set((end + 120) / 7, 14); t.colorSpace = T.SRGBColorSpace;
   const sea = new T.Mesh(new T.PlaneGeometry(end + 120, 90).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: t })); sea.position.set(end / 2, -1.1, -22); g.add(sea); g.userData.sea = t;
@@ -209,14 +246,14 @@ function platform(q, th) {
 
 // A giant rolling doughnut for the chase levels
 const mDonut = () => proto('donut', () => bake([[ring(1.12, .58), '#d99a55', 0, 0, 0], [ring(1.12, .54), '#ff7fa6', 0, 0, .14, { o: 0 }], ...[...Array(26)].map((_, i) => { const a = i * .73, r = .85 + i % 4 * .18; return [cap(.04, .14), ['#fff', '#ffd23f', '#8fd3ff', '#a6e36e'][i % 4], Math.cos(a) * r, Math.sin(a) * r, .62, { o: 0, r: [0, 0, i] }]; }), ...[-1, 1].flatMap(s => [[ball(.17, 1, 1.2, .5), '#fff', s * .3, 1.12, .66, { o: 0 }], [ball(.08), '#3a1c28', s * .27, 1.1, .75, { o: 0 }]])]));
-// The party cake behind the title: five tiers, one per world, one candle per level
+// The party cake behind the title: five tiers, one candle per level (wider tiers hold more)
 function partyCake() {
   const g = new T.Group(), P = [], col = ['#ff9dbb', '#ffc03d', '#d9c6ff', '#b9f2e3', '#8d7be0']; g.userData.fl = [];
   P.push([new T.CylinderGeometry(1.85, 1.7, .14, 40), '#fff', 0, .07, 0]);
   col.forEach((c, t) => { const r = 1.6 - t * .28, y = .14 + t * .5;
     P.push([new T.CylinderGeometry(r, r, .5, 40), '#ffe3b0', 0, y + .25, 0], [new T.CylinderGeometry(r + .05, r + .05, .17, 40), c, 0, y + .43, 0]);
     for (let k = 0; k < 14; k++) { const a = -1.6 + k * .246; P.push([cap(.055, .06 + k * 7 % 5 * .02), c, Math.sin(a) * (r + .02), y + .32, Math.cos(a) * (r + .02), { o: 0 }]); }
-    for (let k = 0; k < 5; k++) { const a = (k - 2) * .5, q = r - .14 - (t === 4 ? .08 : 0), x = Math.sin(a) * q, z = Math.cos(a) * q; P.push([new T.CylinderGeometry(.045, .045, .26, 10), ['#f2304f', '#3fa9f5', '#fff', '#4caf50', '#ff8a3d'][(k + t) % 5], x, y + .64, z, { o: 0 }]);
+    const n = 14 - t * 2; for (let k = 0; k < n; k++) { const a = (k / (n - 1) - .5) * 2.5, q = r - .14 - (t === 4 ? .08 : 0), x = Math.sin(a) * q, z = Math.cos(a) * q; P.push([new T.CylinderGeometry(.036, .036, .26, 10), ['#f2304f', '#3fa9f5', '#fff', '#4caf50', '#ff8a3d'][(k + t) % 5], x, y + .64, z, { o: 0 }]);
       const f = new T.Mesh(new T.SphereGeometry(.062, 10, 8).scale(1, 1.6, 1), new T.MeshBasicMaterial({ color: '#ffb21f' })); f.position.set(x, y + .87, z); g.add(f); g.userData.fl.push(f); } });
   g.add(bake(P)); return g;
 }

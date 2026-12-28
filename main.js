@@ -1,11 +1,12 @@
 {
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, KEY = 'strawberry-adventure';
-const COUNT = LEVELS.length, SONG = [0, 1, 2, 5, 3], BOSS_SONG = 4, song = i => SONG[Math.floor(i / 5)];
-const TIPS = { 1: 'البسكوت يتكسّر، لا توقفون عليه', 2: 'نطّوا على الجيلي البرتقالي', 3: 'الدونات وراكم! اركضوا', 6: 'العسل يبطّئكم، اقفزوا فوقه', 8: 'سرعة الكيكة طول المرحلة', 9: 'اقفزوا فوقه، واضربوه إذا داخ', 11: 'الهوا يرفعكم لفوق', 14: 'اضربوه إذا نزل على الأرض', 15: 'انتبهوا، الأرض تزحلق', 16: 'لا توقفون تحت المصاصات', 19: 'كل ضربة تطلّع جيلي صغير', 20: 'القفزة هني أعلى وأبطأ', 21: 'الوردي والأزرق يشتغلون بالدور', 22: 'شوفوا الظل قبل ما تطيح النجمة' };
+const COUNT = LEVELS.length, SONG = [0, 1, 2, 5, 3, 6, 7, 8, 9, 10], BOSS_SONG = 4, song = i => SONG[Math.floor(i / 5)];
+const TIPS = { 1: 'البسكوت يتكسّر، لا توقفون عليه', 2: 'نطّوا على الجيلي البرتقالي', 3: 'الدونات وراكم! اركضوا', 6: 'العسل يبطّئكم، اقفزوا فوقه', 8: 'سرعة الكيكة طول المرحلة', 9: 'اقفزوا فوقه، واضربوه إذا داخ', 11: 'الهوا يرفعكم لفوق', 14: 'اضربوه إذا نزل على الأرض', 15: 'انتبهوا، الأرض تزحلق', 16: 'لا توقفون تحت المصاصات', 19: 'كل ضربة تطلّع جيلي صغير', 20: 'القفزة هني أعلى وأبطأ', 21: 'الوردي والأزرق يشتغلون بالدور', 22: 'شوفوا الظل قبل ما تطيح النجمة',
+  25: 'السير يسرّعكم', 26: 'السير يرجّعكم، اركضوا عكسه', 28: 'اركضوا مع السير!', 30: 'النافورة تشتغل وتوقف، انتظروها', 34: 'يرمي بطيخ، ارموا عليه فراولة', 35: 'اركبوا الدولاب وانزلوا يمين', 39: 'يرمي ثلاث، وقفوا بينهم', 40: 'الهوا يدفعكم وأنتوا تنطّون', 41: 'الهوا عكسكم، انتظروه يوقف', 44: 'يختفي تحت الأرض، ابتعدوا إذا اهتزّت', 45: 'ادخلوا البوّابة الوردية', 49: 'آخر زعيم، يسوي كل الحركات!' };
 let save = { stars: Array(COUNT).fill(0), who: 0, mute: false, seen: false };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.stars)) { save = { ...save, ...s }; if (s.stars.length === 4) { save.stars = Array(COUNT).fill(0); [0, 5, 10, 24].forEach((to, k) => save.stars[to] = s.stars[k] | 0); } save.stars = Array.from({ length: COUNT }, (_, k) => Math.max(0, Math.min(3, save.stars[k] | 0))); } } catch {}
 const lit = () => save.stars.filter(Boolean).length, open = i => i === 0 || save.stars[i - 1] > 0 || save.stars[i] > 0;
-let world = Math.min(4, Math.floor(Math.max(0, save.stars.findIndex((v, i) => !v && open(i))) / 5)), cake;
+let world = Math.min(WORLDS.length - 1, Math.floor(Math.max(0, save.stars.findIndex((v, i) => !v && open(i))) / 5)), cake;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 const STAR = y => `<svg viewBox="0 0 24 24" class="${y ? 'y' : ''}"><path d="M12 2l3 7 7.500.6-5.700 5 1.800 7.400L12 18l-6.600 4 1.800-7.400L1.500 9.600 9 9z"/></svg>`;
 const stars = n => `<div class="stars" aria-label="${n} من 3 نجوم">${[0, 1, 2].map(i => STAR(i < n)).join('')}</div>`;
@@ -77,10 +78,11 @@ function events() {
       cake: () => { say('سرعة الكيكة!'); Sound.fast(true); burst(e.x, e.y + .8, 30, PINK, 7, 3, 1.3); shake = .35; }, cakeEnd: () => Sound.fast(false),
       boing: () => { squash = -.4; const j = V.jl.find(j => Math.abs(j.position.x - e.x) < .1); if (j) j.userData.b = 1; burst(e.x, e.y + .5, 8, ['#ffb067', '#fff'], 3); },
       crumble: () => burst(e.x, e.y, 12, ['#f3c98b', '#fff'], 3, 1), slam: () => { shake = Math.max(shake, .55); burst(e.x, e.y, 12, ['#fff', '#7be0d0'], 5, 1); },
+      warp: () => { burst(e.x, e.y, 22, ['#ff5ca8', '#3fd8f0', '#fff'], 4.5, 1, 1.1); trail.length = 0; }, dig: () => { burst(e.x, e.y + .2, 22, ['#f2b45a', '#c9722e', '#fff'], 5, 4, 1.4); shake = Math.max(shake, .4); },
       splat: () => burst(e.x, e.y, 9, ['#f2304f', '#ff8fa0', '#ffe08a'], 3.2, 1.5, .9),
       swap: () => burst(e.x, e.y + .6, 10, ['#ffd23f', '#fff'], 3), cp: () => { say('نقطة حفظ'); burst(e.x, e.y + 1.6, 16, PINK, 4); }, die: () => { shake = .6; Sound.fast(false); },
       reset: () => { for (const v of V.en) if (v) V.g.remove(v); V.en = []; trail.length = 0; for (const k in S.blocks) { const b = S.blocks[k]; if (!b.used && b.c !== 'k' && V.bl[k]) { const m = mGift(0); m.position.set(b.x + .5, b.y + .5, 0); m.userData.b = 0; V.g.remove(V.bl[k]); V.g.add(m); V.bl[k] = m; } } Sound.play(song(lvl)); if (LEVELS[lvl].turbo) Sound.fast(true); },
-      chase: () => { say('اهربوا!'); shake = .4; }, roll: () => { shake = Math.max(shake, .35); }, smash: () => burst(e.x, e.y + .2, 8, e.v === 'i' ? ['#9fe6ff', '#fff', '#ff9dc4'] : ['#ffd23f', '#fff'], 3, 2),
+      chase: () => { say('اهربوا!'); shake = .4; }, roll: () => { shake = Math.max(shake, .35); }, smash: () => burst(e.x, e.y + .2, 8, e.v === 'o' ? ['#3fa95a', '#ff5c6b', '#fff'] : e.v === 'i' ? ['#9fe6ff', '#fff', '#ff9dc4'] : ['#ffd23f', '#fff'], 3, 2),
       bossDead: () => { shake = 1; burst(e.x, e.y, 60, [...PINK, '#5b4bc4'], 9, 5, 1.8); V.goal.visible = true; say('فزتوا على الزعيم!', 2.5); Sound.play(song(lvl)); },
       win: () => { winT = 0; mode = 'win'; Sound.play(null); Sound.fast(false); burst(e.x, e.y + 2, 50, PINK, 8, 5, 1.4); },
     }[e.k]; if (K) K();
@@ -122,14 +124,21 @@ function draw(k, dt) {
   const cx = look.x; cake.visible = menuing; if (menuing) cake.userData.fl.forEach((f, i) => { f.visible = save.stars[i] > 0; f.scale.setScalar(1 + Math.sin(clock * 11 + i * 2) * .16); });
   for (const d of V.g.userData.decor) d.visible = !(menuing && Math.abs(d.position.x - 6) < 3.4);
   for (const a of V.g.userData.air) { const u = a.userData, t = (clock * .45 + u.k) % 1; a.position.y = u.y0 + (u.y1 - u.y0) * t; a.material.opacity = Math.sin(t * Math.PI) * .7; }
+  const ud = V.g.userData, st = S.t + (mode === 'play' ? k * DT : 0);
+  for (const m of ud.belt) { const u = m.userData; m.position.x = u.a + (((u.k * u.w + u.d * st * 2.4) % u.w) + u.w) % u.w; }
+  for (const m of ud.fount) { const u = m.userData, on = fountainOn(st), soon = !on && st % 3.6 > 3; u.v = (u.v || .1) + ((on ? 1 : soon ? .3 : .16) - (u.v || .1)) * E(on ? 14 : 7); m.scale.y = u.h * u.v + 1.1; m.rotation.y = clock * 2; u.top.position.y = m.scale.y - 1.1 + Math.sin(clock * 12) * .08; if (on && Math.random() < .25 && Math.abs(m.position.x - cx) < 20) burst(m.position.x, u.top.position.y, 1, ['#fff', '#8fe6ff'], 3, 3); }
+  for (const m of ud.portal) m.rotation.z = clock * 1.4; for (const m of ud.wheel) m.rotation.z = -st * SPIN;
+  if (ud.wind.length) { const w = windAt(L, st), d = Math.sign(L.wind); for (const m of ud.wind) { const u = m.userData; m.material.opacity = Math.min(1, Math.abs(w)) * .7; m.visible = w !== 0; m.position.x = cx - 20 + (((u.x + d * clock * u.v) % 40) + 40) % 40; m.position.y = look.y - 4 + u.y; } }
   if (V.ch) { const c = S.ch, gy = S.H[Math.floor(c.x)]; V.ch.visible = c.on; if (gy) V.ch.userData.y += (gy + 1.68 - V.ch.userData.y) * E(8); V.ch.position.set(c.x, V.ch.userData.y, .1); V.ch.rotation.z = -c.x / 1.7; if (c.on && mode === 'play' && Math.random() < .3) burst(c.x - .8, V.ch.userData.y - 1.6, 1, ['#ff9dbb', '#fff'], 2, 2); }
   S.ents.forEach((e, i) => {
     let m = V.en[i]; if (!m) { if (e.dead) return; m = V.en[i] = monster(e.k, LEVELS[lvl].boss?.kind); V.g.add(m);
-      if ('ir'.includes(e.k) || (e.k === 'K' && LEVELS[lvl].boss.kind === 'slam')) { const sh = m.userData.sh = new T.Mesh(new T.CircleGeometry(e.k === 'K' ? 1.2 : .42, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#3a1c28', transparent: true, opacity: .35, depthWrite: false })); V.g.add(sh); } }
+      if ('ir'.includes(e.k) || (e.k === 'K' && LEVELS[lvl].boss.kind === 'slam') || e.k === 'o') { const sh = m.userData.sh = new T.Mesh(new T.CircleGeometry(e.k === 'K' ? 1.2 : .42, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#3a1c28', transparent: true, opacity: .35, depthWrite: false })); V.g.add(sh); } }
     const sh = m.userData.sh; if (sh) { const gy = S.H[Math.floor(e.x)] || 0; sh.visible = !e.dead && Math.abs(e.x - cx) < 24; sh.position.set(e.x, gy + .03, .1); sh.scale.setScalar(Math.max(.35, 1.15 - (e.y - gy) * .11)); sh.material.opacity = e.m === 1 ? .6 : .32; }
     if (e.dead) { if (e.k === 'S' || e.k === 'C') { m.visible = false; return; } m.userData.d = (m.userData.d || 0) + dt; const q = m.userData.d; m.scale.set(1.3, Math.max(.05, .3 - q * .5), 1.3); if (q > .45) m.visible = false; return; }
     m.visible = Math.abs(e.x - cx) < 24; if (!m.visible) return; const bob = Math.sin(clock * 9 + i), x = mix(e.px, e.x, k), y = mix(e.py, e.y, k); m.position.set(x, y, 0);
     if (e.k === 'S' || e.k === 'C') { const s = Math.min(1, e.t * 5 + .3); m.scale.setScalar(s); m.rotation.y = e.k === 'C' ? .5 + Math.sin(clock * 2) * .5 : clock * 2; m.position.y += Math.abs(Math.sin(clock * 4)) * .12; return; }
+    if (e.k === 'o') { m.rotation.z = -clock * 7 * Math.sign(e.vx || 1); return; }
+    if (e.k === 'K' && (e.m === 6 || e.m === 7)) { m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.position.set(x + (e.m === 7 ? Math.sin(clock * 60) * .1 : 0), y - 1.95, 0); if (mode === 'play' && Math.random() < .4) burst(x + (Math.random() - .5) * 1.6, y + .1, 1, ['#f2b45a', '#c9722e'], 1.5, 2.5, 1.1); return; }
     if (e.k === 'i' || e.k === 'r') { m.position.x += e.m === 1 ? Math.sin(clock * 55) * .07 : 0; m.position.y += e.m === 0 ? Math.sin(clock * 2 + i) * .06 : 0; m.rotation.y = e.k === 'r' ? Math.sin(clock * 2 + i) * .5 : clock; m.scale.setScalar(e.k === 'r' && e.m === 0 ? Math.min(1, .4 + e.t) : 1); return; }
     const st = e.gr ? 1 + bob * .06 : 1.12; m.scale.set(1 / Math.sqrt(st), st, 1 / Math.sqrt(st)); if (e.k === 'K') { if (e.hurt > 0) m.scale.y *= .75 + Math.sin(clock * 30) * .06; else if (e.gr && e.t > .5) m.scale.y *= .88; }
     m.rotation.y += ((e.k === 'f' ? (p.x > e.x ? .6 : -.6) : Math.sign(e.vx || p.x - e.x) * .7) - m.rotation.y) * E(9); m.rotation.z = e.k === 'w' ? bob * .08 : 0;
@@ -202,11 +211,11 @@ function menu() {
   mode = 'menu'; dialog(''); if (!V || lvl !== 0 || S.t > 0) load(0); $('menu').hidden = false; $('hud').hidden = $('pad').hidden = true; look.x = 6; look.y = S.p.y; Sound.play(0); Sound.duck(false); $('say').classList.remove('on');
   document.querySelectorAll('[data-w]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.w === save.who); b.onclick = () => { save.who = +b.dataset.w; store(); Sound.unlock(); Sound.fx('swap'); S.p.who = save.who; menu(); }; });
   $('wn').textContent = `${world + 1}. ${WORLDS[world]}`; $('wc').textContent = lit() === COUNT ? 'ولّعتوا كل الشموع!' : `الشموع: ${lit()} من ${COUNT}`;
-  $('wp').disabled = world === 0; $('wq').disabled = world === 4; $('wp').onclick = () => page(-1); $('wq').onclick = () => page(1);
-  $('lv').innerHTML = [0, 1, 2, 3, 4].map(k => { const i = world * 5 + k; return `<button data-i="${i}" aria-label="المرحلة ${i + 1}: ${LEVELS[i].name}" style="--c:${['#ff9dbb', '#ffc03d', '#e3d2ff', '#b9f2e3', '#a99bf0'][world]}" ${open(i) ? '' : 'disabled'}><b>${i + 1}</b>${stars(save.stars[i])}</button>`; }).join('');
+  $('wp').disabled = world === 0; $('wq').disabled = world === WORLDS.length - 1; $('wp').onclick = () => page(-1); $('wq').onclick = () => page(1);
+  $('lv').innerHTML = [0, 1, 2, 3, 4].map(k => { const i = world * 5 + k; return `<button data-i="${i}" aria-label="المرحلة ${i + 1}: ${LEVELS[i].name}" style="--c:${['#ff9dbb', '#ffc03d', '#e3d2ff', '#b9f2e3', '#a99bf0', '#8fdde6', '#ffd86b', '#ff9aae', '#f5b877', '#cfa3ff'][world]}" ${open(i) ? '' : 'disabled'}><b>${i + 1}</b>${stars(save.stars[i])}</button>`; }).join('');
   $('lv').querySelectorAll('button').forEach(b => b.onclick = () => { Sound.unlock(); Sound.fx('ui'); if (touch) full(); save.seen ? start(+b.dataset.i) : help(() => start(+b.dataset.i)); });
 }
-function page(d) { world = Math.max(0, Math.min(4, world + d)); Sound.unlock(); Sound.fx('ui'); menu(); }
+function page(d) { world = Math.max(0, Math.min(WORLDS.length - 1, world + d)); Sound.unlock(); Sound.fx('ui'); menu(); }
 function help(go) {
   save.seen = true; store();
   dialog(`<h2>كيف نلعب؟</h2><ul><li>${touch ? 'الأسهم للمشي، والزر الأحمر للقفز. كمّل الضغط عشان تقفز أعلى.' : 'الأسهم للمشي، والمسافة للقفز. كمّل الضغط عشان تقفز أعلى.'}</li><li>${touch ? 'زر الفراولة' : 'حرف F'} يرمي فراولة على الوحوش من بعيد. الزعيم يطيح من 5 فراولات، أو 3 نطّات على راسه.</li><li>${touch ? 'الزر الصغير يبدّل بين ماموودي وانووناا.' : 'حرف X يبدّل بين ماموودي وانووناا، وP يوقف اللعبة.'}</li><li>اقفز فوق الوحوش، إلا اللي عليه شوك.</li><li>الفراولة تكبّركم وتحميكم من ضربة وحدة.</li><li>كيكة الفراولة تسرّعكم وتدعمون أي وحش.</li><li>اضرب الهدايا براسك، واوصل للمنطاد.</li></ul><button class="go" id="ok">يلا نلعب</button>`, { ok: go });
@@ -216,7 +225,7 @@ function pause() { if (mode !== 'play') return; mode = 'pause'; release(); Sound
 function resume() { dialog(''); mode = 'play'; Sound.duck(false); document.activeElement?.blur(); }
 function results() {
   mode = 'done'; const tot = S.hearts.length, got = S.hearts.filter(h => h.got).length, a = got >= tot * .8, b = S.falls === 0, n = 1 + a + b, more = lvl < COUNT - 1; save.stars[lvl] = Math.max(save.stars[lvl], n); store();
-  dialog(`<h2>${more ? 'وصلتوا!' : 'ختمتوا اللعبة!'}</h2>${stars(n)}<p>${lit() === COUNT ? 'كل الـ25 شمعة مولّعة، والكيكة جاهزة!' : `الشموع المولّعة على الكيكة: ${lit()} من ${COUNT}`}</p><ul><li>قلوب الطريق: ${got} من ${tot}${a ? '' : ` (تحتاج ${Math.ceil(tot * .8)} للنجمة)`}</li><li>${b ? 'ولا خسارة وحدة!' : `الخسارات: ${S.falls} (نجمة إذا ما خسرت أبدًا)`}</li></ul>${more ? '<button class="go" id="a">المرحلة الجاية</button>' : ''}<button class="alt" id="b">أعد المرحلة</button><button class="alt" id="q">القائمة</button>`, { ...(more ? { a: () => start(lvl + 1) } : {}), b: () => start(lvl), q: menu });
+  dialog(`<h2>${more ? 'وصلتوا!' : 'ختمتوا اللعبة!'}</h2>${stars(n)}<p>${lit() === COUNT ? `كل الـ${COUNT} شمعة مولّعة، والكيكة جاهزة!` : `الشموع المولّعة على الكيكة: ${lit()} من ${COUNT}`}</p><ul><li>قلوب الطريق: ${got} من ${tot}${a ? '' : ` (تحتاج ${Math.ceil(tot * .8)} للنجمة)`}</li><li>${b ? 'ولا خسارة وحدة!' : `الخسارات: ${S.falls} (نجمة إذا ما خسرت أبدًا)`}</li></ul>${more ? '<button class="go" id="a">المرحلة الجاية</button>' : ''}<button class="alt" id="b">أعد المرحلة</button><button class="alt" id="q">القائمة</button>`, { ...(more ? { a: () => start(lvl + 1) } : {}), b: () => start(lvl), q: menu });
   if (V) for (let i = 0; i < n; i++) setTimeout(() => Sound.fx('star', i), 150 + i * 300);
 }
 

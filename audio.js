@@ -8,11 +8,18 @@ const Sound = (() => {
   const NI = 'A4 . E5 . D5 C5 B4 . | C5 . A4 . . . E4 A4 | F4 . C5 . B4 A4 G4 . | E4 . G4 . B4 . . . | A4 . E5 . F5 E5 D5 . | C5 . E5 . A5 . . . | G5 F5 D5 . B4 . D5 . | A4 . C5 . A4 . . .';
   const SK = 'E5 . . G5 . . C5 . | D5 . . F5 . . A4 . | B4 . . D5 . . G5 . | E5 . D5 . C5 . . . | A5 . . G5 . . E5 . | F5 . . E5 . . D5 . | G4 . B4 . D5 . F5 . | E5 . . . C5 . . .';
   const IC = 'C5 . E5 G5 . E5 D5 . | E5 . C5 . A4 . . . | F5 . A5 . G5 E5 . . | D5 . E5 D5 B4 . . . | C5 E5 G5 . B5 . A5 . | G5 . E5 . F5 . D5 . | A4 . D5 . F5 E5 D5 . | C5 . G4 . C5 . . .', cI = 'C Am F G C C Dm C';
+  const FA = 'C5 C5 . G4 C5 . E5 . | D5 D5 . A4 D5 . F5 . | E5 . G5 E5 C5 . G4 . | A4 B4 C5 D5 E5 . . . | F5 F5 . C5 F5 . A5 . | E5 E5 . C5 E5 . G5 . | D5 . F5 D5 B4 . G4 . | C5 . G4 . C5 . . .', cF = 'C Dm C Am F C G C';
+  const BE = 'G5 . . E5 . . C5 . | A5 . . F5 . . D5 . | G5 . E5 . D5 . C5 . | D5 . . E5 . . G4 . | C5 . . E5 . . A5 . | G5 . . F5 . . D5 . | E5 . D5 . B4 . D5 . | C5 . . G4 C5 . . .', cH = 'C Dm C G Am Dm G C';
+  const FR = 'E5 . C5 E5 . C5 G5 . | F5 . D5 F5 . D5 A5 . | G5 F5 E5 . D5 C5 B4 . | C5 . E5 . G5 . . . | A5 . F5 A5 . F5 C5 . | G5 . E5 G5 . E5 C5 . | F5 E5 D5 . G5 F5 D5 . | C5 . E5 G5 C5 . . .', cR = 'C Dm G C F C G C';
+  const DE = 'A4 . B4 C5 . B4 A4 . | E5 . F5 E5 . D5 C5 . | D5 . E5 F5 . E5 D5 . | E5 . . . B4 . . . | C5 . D5 E5 . D5 C5 . | A5 . G5 F5 . E5 D5 . | C5 B4 A4 . B4 . E4 . | A4 . . E4 A4 . . .', cD = 'Am Am Dm Em Am Dm Em Am';
+  const SP = 'C5 . . . G5 . . E5 | D5 . . . A5 . . F5 | B4 . . . G5 . F5 D5 | E5 . . C5 . . . . | A4 . . . E5 . . C5 | F5 . . . A5 . G5 F5 | D5 . G5 . B5 . A5 . | G5 . E5 . C5 . . .', cP = 'C Dm G C Am F G C';
   const cA = 'C G Am F C F G C', cB = 'Am Em F C Dm G F G', cN = 'Am Am F Em Am Am G Am', cS = 'C Dm G C Am F G C';
   const SONGS = [
     { m: [A, A, B, A], c: [cA, cA, cB, cA], bpm: 152, tr: 0, w: 'square' }, { m: [B, A, B, B], c: [cB, cA, cB, cB], bpm: 138, tr: -3, w: 'triangle' },
     { m: [SK, SK, A, SK], c: [cS, cS, cA, cS], bpm: 128, tr: 5, w: 'triangle' }, { m: [NI, NI, B, NI], c: [cN, cN, cB, cN], bpm: 146, tr: 0, w: 'square' },
-    { m: [NI, NI], c: [cN, cN], bpm: 184, tr: -2, w: 'sawtooth' }, { m: [IC, IC, B, IC], c: [cI, cI, cB, cI], bpm: 142, tr: 7, w: 'triangle' }].map(s => ({ ...s, m: s.m.join('|').split('|').flatMap(b => b.trim().split(/\s+/)), c: s.c.join(' ').split(' ') }));
+    { m: [NI, NI], c: [cN, cN], bpm: 184, tr: -2, w: 'sawtooth' }, { m: [IC, IC, B, IC], c: [cI, cI, cB, cI], bpm: 142, tr: 7, w: 'triangle' },
+    { m: [FA, FA, A, FA], c: [cF, cF, cA, cF], bpm: 158, tr: 2, w: 'square' }, { m: [BE, BE, SK, BE], c: [cH, cH, cS, cH], bpm: 134, tr: 5, w: 'triangle' }, { m: [FR, FR, A, FR], c: [cR, cR, cA, cR], bpm: 164, tr: 3, w: 'square' },
+    { m: [DE, DE, NI, DE], c: [cD, cD, cN, cD], bpm: 140, tr: 2, w: 'square' }, { m: [SP, SP, SK, SP], c: [cP, cP, cS, cP], bpm: 124, tr: 3, w: 'triangle' }].map(s => ({ ...s, m: s.m.join('|').split('|').flatMap(b => b.trim().split(/\s+/)), c: s.c.join(' ').split(' ') }));
   function tone(f, t, d, type, v, out, f2) {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .02);
@@ -41,6 +48,7 @@ const Sound = (() => {
     boing: () => { tone(170, ac.currentTime, .3, 'sine', .32, sfx, 680); }, crack: () => noise(ac.currentTime, .12, .16, sfx, 1800), crumble: () => noise(ac.currentTime, .35, .22, sfx, 500, 'lowpass'), slam: () => { tone(95, ac.currentTime, .3, 'sine', .5, sfx, 35); noise(ac.currentTime, .2, .2, sfx, 300, 'lowpass'); },
     chase: () => seq(['A4', 'A4', 'E5'], .11, 'sawtooth', .08), roll: () => tone(70, ac.currentTime, .5, 'sawtooth', .12, sfx, 160), smash: () => { noise(ac.currentTime, .16, .16, sfx, 2500); tone(1300, ac.currentTime, .1, 'triangle', .08, sfx, 500); },
     throw: () => { tone(520, ac.currentTime, .12, 'triangle', .16, sfx, 1100); noise(ac.currentTime, .06, .06, sfx, 2500); }, splat: () => { tone(420, ac.currentTime, .1, 'sine', .2, sfx, 130); noise(ac.currentTime, .09, .13, sfx, 900, 'lowpass'); },
+    warp: () => { tone(300, ac.currentTime, .35, 'sine', .2, sfx, 1500); tone(450, ac.currentTime + .05, .3, 'triangle', .1, sfx, 1900); }, spit: () => tone(240, ac.currentTime, .18, 'triangle', .22, sfx, 620), dig: () => { noise(ac.currentTime, .3, .26, sfx, 420, 'lowpass'); tone(110, ac.currentTime, .25, 'sine', .25, sfx, 55); },
     swap: () => seq(['G5', 'D6'], .06, 'triangle', .15), cp: () => seq(['G4', 'C5', 'E5', 'G5'], .09, 'triangle', .18), die: () => seq(['B4', 'Bb4', 'A4', 'E4', 'C4'], .13, 'square', .07), ui: () => tone(660, ac.currentTime, .08, 'triangle', .16, sfx, 900),
     win: () => { seq(['C5', 'E5', 'G5', 'E5', 'A5', 'G5', 'B5', 'C6'], .13, 'square', .08); seq(['C3', 'C3', 'E3', 'E3', 'F3', 'G3', 'G3', 'C4'], .13, 'triangle', .22); }, bossDead: () => { seq(['C6', 'G5', 'E5', 'C5', 'E5', 'G5', 'C6'], .09, 'square', .08); noise(ac.currentTime, .6, .3, sfx, 400, 'lowpass'); }, star: v => seq([['E5', 'G5', 'C6'][v || 0], ['G5', 'C6', 'E6'][v || 0]], .08, 'triangle', .2),
   };
