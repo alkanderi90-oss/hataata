@@ -1,0 +1,322 @@
+// Game rules and levels. No drawing here: main.js draws the state and reacts to S.ev.
+// Units are tiles; y is up; p.x is the centre of a body and p.y its feet.
+const DT = 1 / 60;
+// g: ground [from, to, height]; box: gift [x, y, content]; ck: cookie blocks; pl: thin platforms
+// pl: {x,y,w} + ax/ay/per = moves, cr = crumbles. en: [kind, x, y]. h: hearts [x, y, count, arc?]
+const CLASSIC = [
+  { name: 'حقل الفراولة', theme: 'meadow', goal: 128, cps: [60],
+    g: [[0,26,2],[28,44,2],[44,50,3],[50,56,4],[58,80,2],[83,100,2],[100,104,3],[104,108,4],[108,140,2]],
+    box: [[12,5,'S'],[20,5,'h'],[34,5,'h'],[65,5,'C'],[90,5,'S'],[112,5,'h']],
+    ck: [[11,5],[13,5],[33,5],[35,5],[89,5],[91,5]],
+    pl: [{x:37,y:5,w:4},{x:96,y:5,w:3}], sp: [[78,2]], jl: [],
+    en: [['w',19,2],['w',33,2],['w',41,2],['w',71,2],['w',74,2],['j',76.5,2],['j',93,2],['w',98,2],['w',115,2],['w',119,2]],
+    h: [[6,3,4],[25,4,4,1],[37.5,6,4],[45,4,4],[52,5,3],[67,3,7],[79.5,4,5,1],[96.5,6,3],[109,3,3],[121,3,4]] },
+  { name: 'غابة العسل', theme: 'honey', goal: 145, cps: [44,102],
+    g: [[0,18,2],[18,22,3],[22,34,2],[42,56,2],[56,70,6],[72,80,4],[80,92,2],[100,112,2],[114,120,3],[122,128,4],[130,156,2]],
+    box: [[10,5,'S'],[28,5,'h'],[47,5,'S'],[62,9,'h'],[84,5,'C'],[107,5,'S'],[134,5,'h']],
+    ck: [[27,5],[29,5],[46,5],[61,9],[63,9],[133,5],[135,5]],
+    pl: [{x:34.5,y:2,w:3,ax:4,ay:0,per:5},{x:92.5,y:2,w:3,ax:4,ay:0,per:5},{x:74,y:7,w:4}],
+    sp: [[24,2],[77,4],[118,3]], jl: [[14,2],[54,2]],
+    en: [['w',12,2],['j',26,2],['w',31,2],['j',50,2],['w',60,6],['b',66,6],['w',75,4],['w',88,2],['j',90,2],['j',110,2],['b',125,4],['w',137,2],['w',140,2]],
+    h: [[4,3,4],[13,7,4,1],[36,4,5],[53,5,1],[54,7,1],[55,8.5,1],[58,7,4],[74.5,8,4],[86,3,5],[94,4,5],[115,4,3],[123,5,4],[131,3,3]] },
+  { name: 'فوق الغيوم', theme: 'sky', goal: 142, cps: [34,82],
+    g: [[0,12,3],[14,20,3],[32,42,4],[48,58,7],[60,67,5],[80,94,3],[106,116,4],[118,124,6],[126,152,3]],
+    box: [[8,6,'S'],[37,7,'h'],[52,10,'S'],[86,6,'C'],[110,7,'S'],[130,6,'h']],
+    ck: [[36,7],[38,7],[51,10],[53,10],[129,6],[131,6]],
+    pl: [{x:21.5,y:3,w:3,cr:1},{x:25.5,y:4,w:3,cr:1},{x:29,y:4,w:2.5,cr:1},{x:43.5,y:3.5,w:3,ax:0,ay:3.8,per:4.5},
+      {x:68,y:5,w:3,cr:1},{x:72,y:4.5,w:3,cr:1},{x:76,y:4,w:3,cr:1},{x:95,y:3,w:3,ax:3.5,ay:0,per:4.5},{x:102,y:3.5,w:3,ax:0,ay:1.5,per:4}],
+    sp: [[64,5],[121,6]], jl: [[10,3]],
+    en: [['w',17,3],['f',27,7],['j',39,4],['w',55,7],['f',62,8],['f',73,8],['w',89,3],['w',91,3],['f',98,6.5],['j',113,4],['b',133,3],['f',136,6]],
+    h: [[4,4,3],[22,4,2],[26,5,2],[30,5,1],[44.5,8.5,2],[49,8,3],[69,6,2],[73,5.5,2],[77,5,2],[87,4,5],[96,5,5],[107,5,3],[127,4,4]] },
+  { name: 'ملك الليل', theme: 'night', goal: 146, cps: [56,110], arena: [117,139],
+    g: [[0,16,2],[18,30,2],[30,34,4],[36,46,3],[54,68,2],[68,72,5],[74,82,3],[92,104,2],[106,160,2]],
+    box: [[9,5,'S'],[23,5,'h'],[41,6,'S'],[59,5,'C'],[96,5,'h'],[113,5,'S'],[128,5,'S']],
+    ck: [[22,5],[24,5],[40,6],[42,6],[95,5],[97,5]],
+    pl: [{x:46.5,y:3,w:3,ax:4,ay:0,per:5},{x:82.5,y:3,w:3,cr:1},{x:86,y:3.5,w:2.5,cr:1},{x:89,y:3,w:2.5,cr:1}],
+    sp: [[28,2],[77,3],[100,2]], jl: [[66,2]],
+    en: [['w',13,2],['j',21,2],['w',26,2],['b',43,3],['f',50,6.5],['w',62,2],['w',64,2],['j',70,5],['w',80,3],['f',87,7],['b',98,2],['j',102,2],['K',131,2]],
+    h: [[4,3,4],[17,4,3,1],[31,5,3],[37,4,3],[47,5,5],[60,3,5],[67,7.5,1],[75,4,2],[83,4,2],[89.5,4,2],[93,3,3],[107,3,3]] },
+];
+
+// Builder for the other levels: b.f(length, 'things') lays ground; each thing is a letter + offset (+ :count).
+// w j b f monsters, i falling lolly, r falling star, s bramble, q jelly, S C H gifts, k cookie, * hearts, ^ arc, ! checkpoint, ~ sticky honey
+function mk(name, theme, o, fn) {
+  const L = { name, theme, g: [], box: [], ck: [], pl: [], sp: [], jl: [], en: [], h: [], cps: [], st: [], air: [], ...o }; let x = 0, h = o.h0 || 2;
+  const b = {
+    f(n, s = '') {
+      const l = L.g[L.g.length - 1]; if (l && l[1] === x && l[2] === h) l[1] = x + n; else L.g.push([x, x + n, h]);
+      for (const t of s.split(' ').filter(Boolean)) {
+        const [, k, a, c] = /^(\D)(\d+)(?::(\d+))?$/.exec(t), X = x + +a, N = +(c || 3);
+        if ('wjb'.includes(k)) L.en.push([k, X + .5, h]); else if (k === 'f') L.en.push([k, X, h + 3.6]); else if ('ir'.includes(k)) L.en.push([k, X + .5, h + 6]);
+        else if (k === 's') L.sp.push([X, h]); else if (k === 'q') L.jl.push([X, h]); else if ('SCH'.includes(k)) L.box.push([X, h + 3, k === 'H' ? 'h' : k]);
+        else if (k === 'k') L.ck.push([X, h + 3]); else if (k === '*') L.h.push([X, h + 1, N]); else if (k === '^') L.h.push([X, h + 2, N, 1]); else if (k === '!') L.cps.push(X); else if (k === '~') L.st.push([X, X + N, h]);
+      }
+      x += n; return b;
+    },
+    gap(n) { L.h.push([x, h + 2, n, 1]); x += n; return b; }, up(d) { h += d; return b; },
+    mv(w = 8) { L.pl.push({ x: x + .5, y: h, w: 3, ax: w - 4, ay: 0, per: 3.6 + w / 6 }); L.h.push([x + 2, h + 1, w - 4]); x += w; return b; },
+    lift(d) { L.pl.push({ x: x + .5, y: h - .4, w: 3, ax: 0, ay: d + .5, per: 4.4 }); L.h.push([x + 1, h + d + 1, 2]); x += 4; h += d; return b; },
+    cr(n) { for (let k = 0; k < n; k++) { L.pl.push({ x: x + 1 + k * 4, y: h, w: 2.6, cr: 1 }); L.h.push([x + 1 + k * 4, h + 1, 2]); } x += n * 4 + 1; return b; },
+    tg(n) { for (let k = 0; k < n; k++) { L.pl.push({ x: x + 1 + k * 4, y: h, w: 2.9, tg: k % 2 }); L.h.push([x + 1 + k * 4, h + 1, 2]); } x += n * 4 + 1; return b; },
+    air(w, d) { L.air.push([x, w, h + d + 1.6]); for (let k = 1; k < 4; k++) L.h.push([x + (w >> 1), h + d * k / 3, 1]); x += w; h += d; return b; },
+    jel(d) { L.jl.push([x - 3, h]); L.h.push([x - 3, h + 3.4, 1]); h += d; return b; },
+    end() { L.goal = x + 6; return b.f(22); },
+    boss(kind, hp) { b.f(7, '!1 S4'); L.arena = [x, x + 22]; L.boss = { kind, hp }; L.en.push(['K', x + 15, h]); L.box.push([x + 11, h + 3, 'S']); L.goal = x + 28; return b.f(44); },
+  };
+  fn(b); return L;
+}
+const WORLDS = ['حقل الفراولة', 'غابة العسل', 'فوق الغيوم', 'وادي الآيسكريم', 'ليلة القمر'];
+const LEVELS = [
+  CLASSIC[0],
+  mk('جسر البسكوت', 'meadow', {}, b => b.f(14, '*4:4 w11').cr(2).f(11, 'S3 k2 k4 w8').cr(3).f(13, '!2 H5 j8 w11').gap(3).f(8, 'w5 *2:3').up(2).f(8, 'b5').cr(4).up(-2).f(15, 'C4 w8 w10 w12').cr(3).f(8, '*2:4').end()),
+  mk('نطّة الجيلي', 'meadow', {}, b => b.f(16, '*4:4 w9').jel(4).f(10, 'w6 S4').up(-4).f(12, 'j7 *2:4').jel(5).f(7, 'H3').gap(3).f(10, '!2 b6').up(-3).f(13, 'w6 s3').jel(5).f(8, '*2:4').gap(3).f(9, 'w6').up(-5).f(14, 'q4 ^3:3 w9 w11').end()),
+  mk('هروب الدونات', 'meadow', { chase: 4.7 }, b => b.f(22, '*5:5 *14:5').gap(2).f(14, 'S4 w10 *6:3').up(2).f(8, '*2:4').gap(2).f(12, 's6 ^4:4').up(-2).f(16, '!3 w9 *10:5').gap(3).f(10, 'k4 H5 k6').up(1).f(6).up(1).f(6).up(1).f(8, '*2:4').up(-3).f(14, 'w8 s11').gap(3).f(12, '*2:6').end()),
+  mk('الزعيم توتو', 'meadow', {}, b => b.f(16, 'w8 *3:4 w12').gap(3).f(12, 'H4 j8').up(2).f(8, 'b5').cr(2).up(-2).f(10, 'S3 w7 *4:4').boss('hop', 3)),
+
+  CLASSIC[1],
+  mk('برك العسل', 'honey', {}, b => b.f(18, '*3:4 ~8:6 *9:4').f(10, 'S3 w7').gap(2).f(16, '~3:5 w10 ~11:4').up(1).f(8, 'b5').gap(3).f(14, '!2 ~5:6 *5:6 H12').f(8, 'j5').jel(4).f(8, 'w5').up(-4).f(16, 'C3 ~6:7 w8 w10 w13').gap(3).f(9, '*2:4').end()),
+  mk('مراكب الشمع', 'honey', {}, b => b.f(12, '*4:4 w9').mv(8).f(8, 'S4').mv(9).f(9, 'w6 *2:3').lift(3).f(8, 'b5').mv(8).f(12, '!2 H6 j9').lift(4).f(7, 'w4').up(-4).f(6, '*1:4').mv(10).f(9, 'w5 w7').mv(8).f(6).end()),
+  mk('سباق الكيكة', 'honey', { turbo: true }, b => b.f(26, '*6:6 w14 w17 w20 *18:5').gap(4).f(18, 'w6 j10 b13 *5:8').gap(5).f(16, 'w5 w8 s11 *4:6').up(2).f(12, 'w6 *2:6').gap(5).f(18, '!2 w9 w11 w13 *6:8').up(-2).f(16, 'j6 j10 *4:6').gap(5).f(20, 'b6 b9 b12 *5:9').gap(4).f(14, 'w6 w9').end()),
+  mk('الزعيم كستنوه', 'honey', {}, b => b.f(16, 'b9 *3:4 S6').gap(2).f(14, '~4:5 b11 H7').mv(8).f(10, 'b6 *2:4').up(2).f(8, 'w5').up(-2).f(6, '*1:4').boss('roll', 3)),
+
+  CLASSIC[2],
+  mk('نفخة الهوا', 'sky', { h0: 3 }, b => b.f(12, '*3:4 w9').air(4, 4).f(10, 'S3 w7').up(-3).f(9, '*2:4').air(6, 5).f(8, 'j5').gap(3).f(9, '!2 H5').up(-4).f(10, 'w5 s7').air(5, 4).f(6, '*1:3').air(5, 3).f(9, 'b6').up(-6).f(12, 'w5 w8').end()),
+  mk('السلّم الطاير', 'sky', {}, b => b.f(12, '*3:4 w8').lift(4).f(8, 'S4').lift(4).f(8, 'w5').up(-3).f(6, '*1:4').cr(2).f(9, '!2 H5').lift(4).f(7, 'j4').mv(8).f(7, '*1:4').up(-5).f(10, 'f6').lift(5).f(8, 'b5').up(-4).f(8, 'w5').end()),
+  mk('زحمة الغيوم', 'sky', { h0: 3 }, b => b.f(14, 'f11 *3:4').cr(3).f(10, 'S3 f7').gap(3).f(8, 'w5').cr(2).f(12, '!2 f8 H5').up(2).f(8, 'f5').cr(4).up(-2).f(16, 'C3 f8 w9 f12 w13').mv(8).f(10, 'f6 *2:4').end()),
+  mk('الزعيم غيمان', 'sky', { h0: 3 }, b => b.f(14, 'f10 *3:4').air(4, 3).f(9, 'S3 w6').up(-3).f(8, '*2:4').cr(3).f(10, 'f6 H4').boss('slam', 3)),
+
+  mk('أول زحلقة', 'ice', { ice: true }, b => b.f(24, '*4:5 *13:5 w18').gap(2).f(16, 'S4 w11 *6:3').up(1).f(10, '*2:4').gap(3).f(16, '!2 j9 H5').up(2).f(9, 'w6').up(-2).f(14, 's8 ^6:4').gap(3).f(16, 'w6 w12 *2:4').end()),
+  mk('المصاصات الطايحة', 'ice', { ice: true }, b => b.f(20, '*3:4 i11 i16').f(12, 'S3 i8').gap(2).f(16, 'i4 i7 i12 *3:8').up(2).f(10, 'w6 i4').gap(3).f(14, '!2 H5 i9 i12').up(-2).f(18, 'C3 i7 w9 i11 w13 i15 *6:8').gap(3).f(12, 'i5 i8').end()),
+  mk('الهروب المزحلق', 'ice', { ice: true, chase: 4.4 }, b => b.f(26, '*5:6 *15:6').gap(2).f(18, 'S5 *8:6').up(2).f(12, '*2:5').up(-2).f(16, 's8 ^6:4').gap(3).f(18, '!3 *7:6 w13').up(1).f(8).up(1).f(10, '*2:5').gap(3).f(16, 'H5 s11').up(-2).f(16, '*3:8').gap(3).f(12, '*2:4').end()),
+  mk('جزر الثلج', 'ice', { ice: true }, b => b.f(14, '*3:4 w10').mv(8).f(10, 'S4 i7').lift(3).f(9, 'w5').mv(9).f(12, '!2 H6 j9').cr(3).f(9, 'b6').up(-3).f(8, '*2:4').mv(9).f(12, 'i4 w8').gap(3).f(8).end()),
+  mk('الزعيم جيلوه', 'ice', { ice: true }, b => b.f(18, 'j9 *3:4 S5').gap(3).f(14, 'j6 i9 H4').up(2).f(9, 'j5').up(-2).f(10, '*2:5').boss('split', 3)),
+
+  mk('جاذبية القمر', 'night', { grav: .5 }, b => b.f(14, '*4:4 w10').gap(6).f(9, 'S4').up(5).f(9, 'w6').gap(7).f(8, '*2:4').up(-4).f(10, 'f7').gap(7).f(12, '!2 H5 j9').up(5).f(8, 'b5').up(1).f(6).gap(8).up(-5).f(12, 'w5 w9').gap(6).f(9, '*2:4').end()),
+  mk('أضواء العيد', 'night', {}, b => b.f(14, '*3:4 w10').tg(2).f(10, 'S3 w7').tg(3).f(12, '!2 H5 j9').up(2).f(7).tg(4).up(-2).f(12, 'w5 b9').tg(3).f(10, '*2:4').end()),
+  mk('مطر النجوم', 'night', {}, b => b.f(20, '*3:4 r10 r15 *9:6').f(12, 'S2 r7').gap(3).f(16, 'r4 w8 r12 *4:8').up(2).f(10, 'r5').mv(8).f(14, '!2 H5 r9 r12').up(-2).f(18, 'C3 r6 w8 r10 w12 r14 *6:8').gap(3).f(14, 'r4 r8 r11').end()),
+  mk('الهروب الكبير', 'night', { chase: 5 }, b => b.f(24, '*5:6 *14:6').gap(3).f(14, 'S5 w10').up(2).f(9, '*2:4').cr(2).f(12, 's6 ^4:4').up(-2).f(18, '!3 w9 *10:5').jel(4).f(9, '*2:4').up(-4).f(12, 'H4 r9').gap(3).f(12, 'w7 s9').up(2).f(8).cr(3).f(14, '*2:8').gap(3).f(12, '*2:5').end()),
+  { ...CLASSIC[3], boss: { kind: 'king', hp: 5 } },
+];
+for (const L of LEVELS) { L.st ||= []; L.air ||= []; if (L.arena && !L.boss) L.boss = { kind: 'hop', hp: 3 }; }
+const tgOn = (q, t) => (t + q.tg * 1.5) % 3 < 1.9;
+
+const SIZE = { i: [.5,.95], r: [.7,.7],  w: [.9,.75], j: [.9,.85], b: [.9,.8], f: [.95,.8], K: [2.3,2.1], S: [.8,.8], C: [.9,.8] };
+
+function newEnts(L) {
+  return L.en.map(([k, x, y]) => ({ k, x, y, x0: x, y0: y, px: x, py: y, vx: k === 'b' ? -1.1 : -1.5, vy: 0, w: SIZE[k][0], h: SIZE[k][1],
+    on: false, gr: true, t: x % 1, hp: k === 'K' ? L.boss.hp : 1, hurt: 0, dead: false, m: 0, c: 0, berry: 0 }));
+}
+
+function newSim(i, who = 0) {
+  const L = LEVELS[i], H = {}, blocks = {}, hearts = [];
+  for (const [a, b, h] of L.g) for (let x = a; x < b; x++) H[x] = h;
+  for (const [x, y, c] of L.box) blocks[x + ',' + y] = { x, y, c, used: false };
+  for (const [x, y] of L.ck) blocks[x + ',' + y] = { x, y, c: 'k', used: false };
+  for (const [x, y, n, arc] of L.h) for (let k = 0; k < n; k++)
+    hearts.push({ x: x + k + .5, y: y + .3 + (arc ? Math.sin((k + .5) / n * Math.PI) * 1.2 : 0), got: false });
+  const y = H[3];
+  return { i, H, blocks, hearts, ents: newEnts(L), cp: 3, cps: L.cps.map(x => ({ x, on: false })),
+    pl: L.pl.map(q => ({ ...q, x0: q.x, y0: q.y, px: q.x, py: q.y, t: 0, off: 0, dx: 0, dy: 0 })),
+    t: 0, n: 0, falls: 0, won: false, bossDead: !L.arena, ev: [], shots: [], ch: L.chase ? { x: -12, on: false } : null,
+    p: { x: 3, y, px: 3, py: y, vx: 0, vy: 0, w: .66, h: 1.4, big: true, // every level starts big, so the first hit only shrinks
+       cake: 0, inv: 0, gr: true, coy: 0, buf: 0, face: 1, who, glide: false, dead: 0, pl: -1, jumping: false, cd: 0 } };
+}
+
+const groundAt = (S, x) => S.H[Math.floor(x)] || 0;
+function solid(S, x, y, noBoxes) { // bosses pass through gift boxes
+  if (x < 0) return true;
+  if (y < (S.H[x] ?? -99)) return true; // no entry = a gap
+  if (noBoxes) return false;
+  const b = S.blocks[x + ',' + y];
+  return !!b && !(b.c === 'k' && b.used);
+}
+// Moves a body one step against tiles and platforms. Returns the wall and head contacts.
+function moveBody(S, b, isP) {
+  const nb = b.k === 'K', hw = b.w / 2, out = { wall: 0, head: null };
+  b.x += b.vx * DT;
+  let y0 = Math.floor(b.y + .06), y1 = Math.floor(b.y + b.h - .06);
+  for (let y = y0; y <= y1; y++) {
+    if (b.vx > 0 && solid(S, Math.floor(b.x + hw), y, nb)) { b.x = Math.floor(b.x + hw) - hw - .001; out.wall = 1; }
+    else if (b.vx < 0 && solid(S, Math.floor(b.x - hw), y, nb)) { b.x = Math.floor(b.x - hw) + 1 + hw + .001; out.wall = -1; }
+  }
+  const oy = b.y; b.y += b.vy * DT; b.gr = false; if (isP) b.pl = -1;
+  const xa = Math.floor(b.x - hw + .04), xb = Math.floor(b.x + hw - .04);
+  if (b.vy <= 0) {
+    const ty = Math.floor(b.y);
+    for (let x = xa; x <= xb; x++) if (solid(S, x, ty, nb) && oy >= ty + 1 - .35) { b.y = ty + 1; b.vy = 0; b.gr = true; }
+    if (!b.gr) S.pl.forEach((q, i) => {
+      if (q.off <= 0 && b.x + hw > q.x && b.x - hw < q.x + q.w && oy >= q.y - Math.max(0, q.dy) - .12 && b.y <= q.y + .02) {
+        b.y = q.y; b.vy = 0; b.gr = true; if (isP) b.pl = i;
+      }
+    });
+  } else {
+    const ty = Math.floor(b.y + b.h); let best = null, bd = 9;
+    for (let x = xa; x <= xb; x++) if (solid(S, x, ty, nb)) { const d = Math.abs(x + .5 - b.x); if (d < bd) { bd = d; best = [x, ty]; } }
+    if (best) { b.y = ty - b.h - .001; b.vy = -1; out.head = best; }
+  }
+  return out;
+}
+
+const emit = (S, k, x, y, v) => S.ev.push({ k, x, y, v });
+function die(S) { const p = S.p; if (p.dead) return; p.dead = 1.1; p.vy = 13; p.vx = 0; S.falls++; emit(S, 'die', p.x, p.y); }
+function hurt(S) {
+  const p = S.p; if (p.inv > 0 || p.cake > 0 || p.dead) return;
+  if (p.big) { p.big = false; p.h = .95; p.inv = 2; p.vy = 9; emit(S, 'shrink', p.x, p.y); } else die(S);
+}
+function respawn(S) {
+  const p = S.p; S.ents = newEnts(LEVELS[S.i]); if (S.bossDead) S.ents = S.ents.filter(e => e.k !== 'K');
+  Object.assign(p, { x: S.cp, y: groundAt(S, S.cp), vx: 0, vy: 0, h: .95, big: false, cake: 0, inv: 1.5, dead: 0, face: 1, pl: -1, gr: true });
+  S.shots = []; if (S.ch) { S.ch.x = S.cp - 12; S.ch.on = false; }
+  p.px = p.x; p.py = p.y;
+  for (const b of Object.values(S.blocks)) if (b.c === 'S' || b.c === 'C') b.used = false;
+  emit(S, 'reset', p.x, p.y);
+}
+
+function step(S, inp) {
+  const p = S.p, L = LEVELS[S.i]; p.px = p.x; p.py = p.y;
+  for (const e of S.ents) { e.px = e.x; e.py = e.y; }
+  S.t += DT;
+  S.pl.forEach((q, i) => {
+    q.px = q.x; q.py = q.y;
+    if (q.per) { const k = .5 - .5 * Math.cos(S.t * 2 * Math.PI / q.per); q.x = q.x0 + q.ax * k; q.y = q.y0 + q.ay * k; }
+    if (q.tg !== undefined) q.off = tgOn(q, S.t) ? 0 : 1;
+    if (q.cr) {
+      if (q.off > 0) { q.off -= DT; if (q.off <= 0) q.t = 0; }
+      else if (q.t > 0 || p.pl === i) { if (!q.t) emit(S, 'crack', q.x + q.w / 2, q.y); q.t += DT; if (q.t > .9) { q.off = 2.5; emit(S, 'crumble', q.x + q.w / 2, q.y); } }
+    }
+    q.dx = q.x - q.px; q.dy = q.y - q.py;
+  });
+  if (p.dead) { p.dead -= DT; p.vy -= 40 * DT; p.y += p.vy * DT; if (p.dead <= 0) respawn(S); return; }
+  if (S.won) { p.vx = 0; p.vy = 0; return; }
+  if (p.pl >= 0 && S.pl[p.pl].off <= 0) { p.x += S.pl[p.pl].dx; p.y = S.pl[p.pl].y; }
+
+  // --- player ---
+  if (inp.sw) { p.who = 1 - p.who; emit(S, 'swap', p.x, p.y); }
+  p.inv = Math.max(0, p.inv - DT);
+  if (p.cake > 0) { p.cake -= DT; if (p.cake <= 0) { p.cake = 0; p.inv = 1; emit(S, 'cakeEnd', p.x, p.y); } }
+  const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), stuck = p.gr && !p.cake && L.st.some(([a, b, y]) => p.x > a && p.x < b && Math.abs(p.y - y) < .1), slip = L.ice && p.gr && !p.cake,
+    top = p.cake > 0 ? 9.6 : stuck ? 3 : 6.4, acc = slip ? (dir ? 15 : 5) : dir ? (p.gr ? 42 : 30) : (p.gr ? 38 : 12), G = L.grav || 1; if (L.turbo) p.cake = 9;
+  const want = dir * top; p.vx += Math.max(-acc * DT, Math.min(acc * DT, want - p.vx)); if (dir) p.face = dir;
+  p.coy = p.gr ? .1 : p.coy - DT; p.buf = inp.jp ? .14 : p.buf - DT;
+  if (p.buf > 0 && p.coy > 0) { p.vy = (p.who === 0 ? 18 : 16.8) * (stuck ? .87 : 1); p.buf = p.coy = 0; p.jumping = true; p.gr = false; emit(S, 'jump', p.x, p.y); }
+  if (p.jumping && !inp.j && p.vy > 7) p.vy = 7;
+  if (p.vy <= 0) p.jumping = false;
+  p.vy -= (p.vy > 0 ? 45 : 56) * G * DT;
+  for (const [x, w, y] of L.air) if (p.x > x - .2 && p.x < x + w + .2 && p.y < y) { p.vy = Math.min(p.vy + 125 * DT, 8.5); p.gr = false; }
+  p.glide = p.who === 1 && inp.j && p.vy < 0 && !p.gr;
+  p.vy = Math.max(p.vy, p.glide ? -4.2 : -19);
+  const was = p.gr, fall = p.vy, m = moveBody(S, p, true);
+  if (m.wall) p.vx = 0;
+  if (p.gr && !was && fall < -6) emit(S, 'land', p.x, p.y, fall);
+  if (m.head) hitBlock(S, m.head);
+  if (L.arena && !S.bossDead && p.x > L.arena[1] - .5) { p.x = L.arena[1] - .5; p.vx = 0; }
+  if (p.y < -1.6) { p.big = false; die(S); return; }
+  for (const [x, y] of L.jl) if (Math.abs(p.x - x - .5) < .85 && p.y < y + .55 && p.y >= y - .1 && p.vy <= 0) { p.vy = 24.5; p.y = y + .56; p.gr = false; p.jumping = false; emit(S, 'boing', x + .5, y); }
+  for (const [x, y] of L.sp) if (Math.abs(p.x - x - .5) < .6 && p.y < y + .55 && p.y > y - .5) hurt(S);
+  if (p.dead) return;
+  if (S.ch) {
+    const c = S.ch; if (!c.on && p.x > S.cp + 4) { c.on = true; emit(S, 'chase', p.x, p.y); }
+    if (c.on && c.x < L.goal - 9) { c.x = Math.max(c.x + L.chase * DT, p.x - 13); if (p.x - c.x < 1.7 && p.y < groundAt(S, c.x) + 4) { if (p.cake > 0) c.x -= 4; else { p.big = false; die(S); return; } } }
+  }
+  for (const h of S.hearts) if (!h.got && Math.abs(h.x - p.x) < .75 && h.y > p.y - .5 && h.y < p.y + p.h + .5) { h.got = true; S.n++; emit(S, 'heart', h.x, h.y); }
+  for (const c of S.cps) if (!c.on && p.x > c.x) { c.on = true; S.cp = c.x; emit(S, 'cp', c.x, groundAt(S, c.x)); }
+
+  shots(S, L, inp);
+  // --- monsters and treats ---
+  for (const e of S.ents) {
+    if (e.dead) continue;
+    if (!e.on) { if (Math.abs(e.x - p.x) < 15) e.on = true; else continue; }
+    e.t += DT; if (e.hurt > 0) e.hurt -= DT;
+    if (e.k === 'f') { e.x = e.x0 + Math.sin(e.t * 1.1) * 2.2; e.y = e.y0 + Math.sin(e.t * 2.3) * .8; }
+    else if (e.k === 'i' || e.k === 'r') { // hangs, trembles, drops; stars come back
+      const gy = groundAt(S, e.x);
+      if (e.m === 0) { if (e.k === 'r' ? e.t > 1.5 : Math.abs(p.x + p.vx * .3 - e.x) < 1.9 && p.y < e.y) { e.m = 1; e.t = 0; } }
+      else if (e.m === 1) { if (e.t > .45) { e.m = 2; e.vy = 0; } }
+      else if (e.m === 2) { e.vy -= 34 * DT; e.y += e.vy * DT; if (e.y <= gy) { emit(S, 'smash', e.x, gy, e.k); if (e.k === 'i') { e.dead = true; continue; } e.y = e.py = e.y0; e.m = 0; e.t = 0; } }
+    }
+    else {
+      if (e.k === 'j') { if (e.gr) { e.vx = 0; if (e.t > 1.2) { e.t = 0; e.vy = 12; e.vx = (e.dir = e.dir || -1) * 2.4; } } }
+      if (e.k === 'K') {
+const kd = L.boss.kind, sp = Math.min(e.hp, 3), side = Math.sign(p.x - e.x || 1);
+        if (kd === 'slam') { // m: 0 hover, 1 aim, 2 drop, 3 rest
+          const gy = groundAt(S, e.x);
+          if (e.m === 0) { e.vy = 40 * DT + (gy + 5 - e.y) * 3; e.vx = Math.max(-1, Math.min(1, p.x - e.x)) * (5.6 - sp * .5); if (e.t > 2) { e.m = 1; e.t = 0; } }
+          else if (e.m === 1) { e.vx = 0; e.vy = 40 * DT; if (e.t > .5) { e.m = 2; e.vy = -9; } }
+          else if (e.m === 2) { e.vx = 0; if (e.gr && e.t > .55) { e.m = 3; e.t = 0; } }
+          else { e.vx = 0; if (e.t > 1.7) { e.m = 0; e.t = 0; } }
+        } else if ((kd === 'roll' || (kd === 'king' && e.c >= 2)) && e.gr && e.m < 4) { // m: 0 aim, 4 roll, 5 dizzy
+          e.vx = 0; if (e.t > 1) { e.m = 4; e.t = 0; e.vx = side * (8.6 - sp * .6); emit(S, 'roll', e.x, e.y); }
+        } else if (e.m === 4) { if (e.x < L.arena[0] + 1.3 || e.x > L.arena[1] - 1.3) { if (e.t > .3) { e.m = 5; e.t = 0; e.vx = 0; emit(S, 'slam', e.x, e.y); } } }
+        else if (e.m === 5) { e.vx = 0; if (e.t > 2.1) { e.m = 0; e.t = 0; e.c = 0; } }
+        else if (e.gr && e.vy <= 0) { e.vx = 0; if (e.t > .65 + sp * .25) { e.t = 0; e.c++; e.vy = e.hp === 1 ? 19 : 15; e.vx = side * (5.4 - sp * .9); } }
+      }
+      if (e.k === 'S' || e.k === 'C') { if (e.gr) e.vx = 0; }
+      const ov = e.vx, air = !e.gr; e.vy = Math.max(-18, e.vy - 40 * DT);
+      const r = moveBody(S, e, false);
+      if (e.k === 'K') { if (e.m === 4 && !r.wall) e.vx = ov; e.x = Math.max(L.arena[0] + 1.2, Math.min(L.arena[1] - 1.2, e.x)); if (e.gr && air) emit(S, 'slam', e.x, e.y); }
+      else if (r.wall) { e.vx = -ov; e.dir = -Math.sign(ov); }
+      if ((e.k === 'w' || e.k === 'b') && e.gr && groundAt(S, e.x + Math.sign(e.vx) * .5) !== Math.round(e.y)) e.vx = -e.vx;
+      if (e.k === 'j' && e.gr && e.t < .02) e.dir = Math.sign(p.x - e.x) || 1;
+      if (e.k === 'j' && !e.gr && groundAt(S, e.x + Math.sign(e.vx) * .6) < e.y0) e.vx = 0;
+      if (e.y < -3) { e.dead = true; continue; }
+    }
+    if (Math.abs(e.x - p.x) > (e.w + p.w) / 2 || p.y > e.y + e.h || p.y + p.h < e.y) continue;
+    if (e.k === 'S' || e.k === 'C') {
+      if (e.t < .25) continue;
+      e.dead = true;
+      if (e.k === 'S') { if (p.big) S.n += 5; p.big = true; p.h = 1.4; emit(S, 'grow', p.x, p.y); }
+      else { p.cake = 9; emit(S, 'cake', p.x, p.y); }
+      continue;
+    }
+    if (e.hurt > 0) continue;
+    const stomp = p.vy < 0 && p.py > e.py + e.h * .4 && !'bir'.includes(e.k) && !(e.k === 'K' && (e.m === 4 || (e.m === 2 && !e.gr)));
+    if (p.cake > 0 || stomp) {
+      if (stomp) { p.vy = inp.j ? 16 : 11; p.jumping = false; }
+      else if (e.k === 'K') { p.vx = -p.face * 9; p.vy = 9; }
+      damage(S, L, e);
+      emit(S, stomp ? 'stomp' : 'bonk', e.x, e.y + e.h / 2, e.k);
+    } else hurt(S);
+    if (p.dead) return;
+  }
+  if (S.bossDead && p.x > L.goal - .4) { S.won = true; emit(S, 'win', p.x, p.y); }
+}
+
+// One hit on a monster. A boss that survives goes back to its first move; the jelly boss also splits.
+function damage(S, L, e) {
+  e.hp--; e.hurt = 1.3;
+  if (e.hp <= 0) { e.dead = true; if (e.k === 'K') { S.bossDead = true; emit(S, 'bossDead', e.x, e.y + 1); } return; }
+  if (e.k !== 'K') return;
+  if (e.m) { e.m = L.boss.kind === 'slam' ? 3 : 0; e.t = 0; e.c = 0; }
+  if (L.boss.kind === 'split') for (const d of [-1, 1]) S.ents.push({ k: 'j', x: Math.max(L.arena[0] + 1, Math.min(L.arena[1] - 1, e.x + d * 2)), y: e.y + 1, px: e.x, py: e.y, y0: groundAt(S, e.x), vx: 0, vy: 6, w: .9, h: .85, on: true, gr: false, t: 0, hp: 1, hurt: .8, dead: false, dir: d, m: 0, c: 0 });
+}
+// Thrown strawberries: a flat arc that splats on the first thing it meets. Four hits cost a boss one heart.
+const SHOT_HITS = 4;
+function shots(S, L, inp) {
+  const p = S.p; p.cd = Math.max(0, p.cd - DT);
+  if (inp.f && p.cd <= 0) { p.cd = .32; S.shots.push({ x: p.x + p.face * .45, y: p.y + p.h * .55, px: p.x, py: p.y + p.h * .55, vx: p.face * 13 + p.vx * .4, vy: 3, t: 0 }); emit(S, 'throw', p.x, p.y); }
+  for (const b of S.shots) {
+    b.px = b.x; b.py = b.y; b.t += DT; b.vy -= 13 * DT; b.x += b.vx * DT; b.y += b.vy * DT;
+    if (b.t > 2 || b.y < -2) { b.gone = true; continue; }
+    if (solid(S, Math.floor(b.x), Math.floor(b.y))) { b.gone = true; emit(S, 'splat', b.x, b.y); continue; }
+    for (const e of S.ents) {
+      if (e.dead || !e.on || 'irSC'.includes(e.k) || Math.abs(e.x - b.x) > e.w / 2 + .22 || b.y > e.y + e.h + .2 || b.y < e.y - .2) continue;
+      b.gone = true; emit(S, 'splat', b.x, b.y);
+      if (e.k !== 'K') { damage(S, L, e); emit(S, 'bonk', e.x, e.y + e.h / 2, e.k); }
+      else if (e.hurt <= 0 && e.m !== 4 && ++e.berry >= SHOT_HITS) { e.berry = 0; damage(S, L, e); emit(S, 'bonk', e.x, e.y + 1, 'K'); }
+      break;
+    }
+  }
+  S.shots = S.shots.filter(b => !b.gone);
+}
+
+function hitBlock(S, [x, y]) {
+  const b = S.blocks[x + ',' + y], p = S.p; if (!b) return;
+  if (b.c === 'k') { if (p.big) { b.used = true; emit(S, 'break', x + .5, y + .5); } else emit(S, 'bump', x, y); }
+  else if (!b.used) {
+    b.used = true; emit(S, 'open', x, y);
+    if (b.c === 'h') { S.n += 5; for (let k = 0; k < 5; k++) emit(S, 'heart', x + .5, y + 1.4 + k * .1, k); }
+    else S.ents.push({ k: b.c, x: x + .5, y: y + 1.02, px: x + .5, py: y + 1.02, vx: 3, vy: 8, w: SIZE[b.c][0], h: SIZE[b.c][1], on: true, gr: false, t: 0, hp: 1, hurt: 0, dead: false });
+  } else emit(S, 'bump', x, y);
+  for (const e of S.ents) if (!e.dead && 'wjb'.includes(e.k) && Math.abs(e.x - x - .5) < .9 && Math.abs(e.y - y - 1) < .2) { e.dead = true; emit(S, 'bonk', e.x, e.y + .4, e.k); }
+}
+if (typeof module !== 'undefined') module.exports = { WORLDS, LEVELS, newSim, step };
