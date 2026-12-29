@@ -65,6 +65,7 @@ function mk(name, theme, o, fn) {
     wheel(r = 2.6) { const c = [x + r + 1.5, h + .8, r]; L.wh.push(c); for (let k = 0; k < 4; k++) L.pl.push({ x: c[0], y: c[1], w: 2.3, wh: c, ph: k * Math.PI / 2 }); L.h.push([x + r, h + r + 2, 3]); x += Math.round(r * 2 + 3); return b; },
     portal(n, d = 0) { L.pt.push([x - 1.5, h, x + n + 1.5, h + d]); x += n; h += d; return b; }, // carries the player over a gap nobody can jump
     jel(d) { L.jl.push([x - 3, h]); L.h.push([x - 3, h + 3.4, 1]); h += d; return b; },
+    get h() { return h; },
     end() { L.goal = x + 6; return b.f(22); },
     boss(kind, belt) { const hp = BOSS_HP; b.f(7, '!1 S4'); L.arena = [x, x + 22]; L.boss = { kind, hp }; L.en.push(['K', x + 15, h]); L.box.push([x + 11, h + 3, 'S']); L.goal = x + 28; if (belt) L.bt.push([x + 2, x + 20, h, belt]); return b.f(44); },
   };
@@ -132,6 +133,86 @@ const LEVELS = [
   mk('الهروب الأخير', 'space', { chase: 5 }, b => b.f(24, '*5:6 *14:6').gap(3).f(14, 'S5 >7:5 *7:5').up(2).f(10, '*2:5').up(-2).f(14, 's7 ^5:4').gap(3).f(18, '!3 >6:9 *6:9').gap(3).f(12, 'H4 w9').up(1).f(6).up(1).f(9, '*2:5').cr(2).up(-2).f(14, 's7 ^5:4 *10:3').gap(3).f(16, '>3:9 *3:9').gap(2).f(10, '*2:5').end()),
   mk('الإمبراطور حلاوه', 'space', {}, b => b.f(16, 'w9 *3:4 S6').portal(10).f(13, 'H5 j9').gey(4, 3).f(8, 'w5').up(-3).f(9, '*2:4').wheel().f(12, '!3 S6 b9').tg(2).f(8, '*2:4').boss('final')),
 ];
+
+// ---------- worlds 11 to 50 ----------
+// Each row: world, boss, scenery, hues (sky, ground, cake, hills), dark?, the two things the world plays with, boss kind, rules.
+// The levels are put together from the pieces below with a fixed seed, so they are the same on every phone. verify.js finishes all of them.
+const EXTRA = [
+  ['وادي التوت', 'توتان', 'meadow', [215, 285, 330, 130], 0, 'jelly', 'boats', 'hop'],
+  ['بحيرة الحليب', 'حلّوب', 'beach', [200, 205, 45, 190], 0, 'fountain', 'boats', 'spit'],
+  ['جبل الشوكولاته', 'شوكو', 'desert', [30, 22, 18, 25], 0, 'lift', 'crumble', 'roll'],
+  ['غابة الفستق', 'فستوق', 'honey', [90, 95, 35, 110], 0, 'honey', 'jelly', 'split'],
+  ['مدينة البسكوت', 'قرموش', 'factory', [40, 32, 28, 15], 0, 'crumble', 'belt', 'gum'],
+  ['جزيرة المانجو', 'منجوه', 'beach', [185, 40, 12, 145], 0, 'fountain', 'crumble', 'fan'],
+  ['قصر الكريمة', 'كريموه', 'fair', [320, 340, 45, 300], 0, 'wheel', 'lift', 'slam'],
+  ['كهف الجيلي', 'رجراج', 'space', [270, 160, 285, 250], 1, 'jelly', 'portal', 'split'],
+  ['سوق الحلويات', 'بقلاوه', 'fair', [25, 350, 40, 280], 0, 'toggle', 'belt', 'fan'],
+  ['غزل البنات', 'غزّول', 'sky', [335, 320, 265, 330], 0, 'air', 'crumble', 'king'],
+  ['نهر الكراميل', 'لزّوق', 'honey', [35, 28, 20, 45], 0, 'honey', 'boats', 'dig'],
+  ['بستان الكرز', 'كرزون', 'meadow', [195, 350, 45, 110], 0, 'jelly', 'lift', 'hop'],
+  ['قطار السكّر', 'سكّور', 'factory', [205, 330, 200, 260], 0, 'belt', 'boats', 'roll'],
+  ['ميناء الموز', 'موزان', 'beach', [195, 50, 200, 170], 0, 'boats', 'honey', 'spit'],
+  ['ليل الفوانيس', 'فانوس', 'night', [250, 35, 280, 260], 1, 'toggle', 'star', 'king'],
+  ['قلعة الوافل', 'وفّول', 'desert', [45, 38, 25, 35], 0, 'lift', 'toggle', 'gum'],
+  ['حديقة الليمون', 'ليمونوه', 'meadow', [175, 62, 50, 85], 0, 'air', 'jelly', 'fan', { wind: 1.7 }],
+  ['بركان الشوكولاته', 'بركون', 'desert', [8, 12, 350, 5], 0, 'fountain', 'star', 'slam'],
+  ['ثلج الفانيلا', 'فنيلوه', 'ice', [205, 48, 210, 200], 0, 'icicle', 'jelly', 'roll', { ice: true }],
+  ['مجرّة الدونات', 'دوناتوه', 'space', [240, 330, 30, 280], 1, 'portal', 'wheel', 'final', { grav: .7 }],
+  ['وادي الرمّان', 'رمّانوه', 'meadow', [350, 355, 25, 340], 0, 'crumble', 'jelly', 'split'],
+  ['شلال العصير', 'عصّور', 'beach', [190, 28, 330, 130], 0, 'fountain', 'lift', 'spit'],
+  ['مزرعة البطيخ', 'بطّوخ', 'meadow', [200, 125, 355, 105], 0, 'jelly', 'honey', 'spit'],
+  ['برج الكب كيك', 'كبكوب', 'sky', [290, 335, 190, 310], 0, 'lift', 'air', 'slam'],
+  ['واحة التمر', 'تمّور', 'desert', [185, 38, 22, 90], 0, 'fountain', 'honey', 'dig', { wind: 1.7 }],
+  ['ورشة الألعاب', 'زنبرك', 'factory', [260, 205, 50, 230], 0, 'belt', 'toggle', 'fan'],
+  ['بحر النعناع', 'نعنوع', 'ice', [170, 160, 190, 165], 0, 'boats', 'icicle', 'gum', { ice: true }],
+  ['غابة القرفة', 'قرفوص', 'honey', [20, 18, 28, 32], 0, 'honey', 'crumble', 'roll'],
+  ['كرنفال الألوان', 'ملوّن', 'fair', [190, 285, 55, 320], 0, 'wheel', 'jelly', 'king'],
+  ['قمر الجبن', 'جبنون', 'space', [230, 48, 40, 245], 1, 'portal', 'jelly', 'final', { grav: .65 }],
+  ['حقل الفشار', 'فرقوع', 'meadow', [30, 48, 5, 70], 0, 'jelly', 'fountain', 'hop'],
+  ['وادي الخوخ', 'خوخان', 'sky', [15, 20, 345, 10], 0, 'boats', 'air', 'fan'],
+  ['جسر السما', 'طيّار', 'sky', [210, 195, 215, 205], 0, 'crumble', 'boats', 'slam', { wind: 1.6 }],
+  ['منجم الكريستال', 'لمّاع', 'space', [285, 180, 270, 200], 1, 'lift', 'icicle', 'dig'],
+  ['شاطئ النارجيل', 'نرجول', 'beach', [205, 42, 25, 125], 0, 'boats', 'fountain', 'spit'],
+  ['مصنع الآيسكريم', 'برّود', 'factory', [195, 325, 165, 210], 0, 'belt', 'icicle', 'gum'],
+  ['صحراء الكاكاو', 'كاكاوه', 'desert', [30, 25, 12, 20], 0, 'honey', 'lift', 'dig', { wind: -1.6 }],
+  ['حديقة النجوم', 'نجموه', 'night', [265, 145, 250, 285], 1, 'star', 'portal', 'king'],
+  ['مدينة الأحلام', 'نعسان', 'fair', [255, 270, 320, 240], 1, 'wheel', 'air', 'split', { grav: .75 }],
+  ['قصر الهتااتاا', 'السلطان سكّر', 'fair', [325, 350, 45, 275], 0, 'portal', 'fountain', 'final'],
+];
+const MECH = { // name of the level built on it, a hint, and the piece itself; every piece starts and ends on safe ground
+  jelly: ['نطّات', 'نطّوا على الجيلي', (b, r, m) => b.f(10, `*1:3 ${m()}4`).jel(4 + r(2)).f(9, '*2:4')],
+  boats: ['مراكب', 'اركبوا المركب وهو يمشي', (b, r, m) => b.mv(8 + r(2)).f(10, `*2:3 ${m()}7`)],
+  fountain: ['نوافير', 'انتظروا النافورة تشتغل', (b, r, m) => b.gey(4, [0, 3, 4][r(3)]).f(10, `*3:4 ${m()}7`)],
+  lift: ['مصاعد', 'اركبوا المصعد لفوق', (b, r, m) => b.lift(3 + r(2)).f(9, `*2:3 ${m()}6`)],
+  crumble: ['جسور', 'لا توقفون على البسكوت', (b, r, m) => b.cr(2 + r(2)).f(10, `*2:3 ${m()}7`)],
+  honey: ['برك', 'اقفزوا فوق البرك اللزجة', (b, r, m) => b.f(15, `~4:${4 + r(2)} *4:5 ${m()}12`)],
+  belt: ['سيور', 'شوفوا اتجاه السير', (b, r, m) => b.f(16, `${r(2) ? '<' : '>'}3:8 *4:6 ${m()}13`)],
+  toggle: ['أضواء', 'الوردي والأزرق بالدور', (b, r, m) => b.tg(2 + r(2)).f(10, `*2:3 ${m()}7`)],
+  wheel: ['دواليب', 'اركبوا الدولاب وانزلوا يمين', (b, r, m) => b.wheel().f(11, `*2:4 ${m()}8`)],
+  air: ['هبّات', 'الهوا يرفعكم لفوق', (b, r, m) => b.air(4 + r(2), 3 + r(2)).f(10, `*2:4 ${m()}7`)],
+  portal: ['بوّابات', 'ادخلوا البوّابة الوردية', (b, r, m) => b.portal(10 + r(4), r(2) * 3).f(12, `*4:4 ${m()}9`)],
+  icicle: ['مصاصات', 'لا توقفون تحت المصاصات', (b, r) => b.f(15, `*3:8 i6 i${10 + r(2)}`)],
+  star: ['نجوم', 'شوفوا الظل قبل ما تطيح النجمة', (b, r, m) => b.f(15, `*3:8 r7 ${m()}12`)],
+};
+const CLIMBS = ['jelly', 'lift', 'air', 'fountain'];
+function seeded(a) { return n => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % n; }; }
+const RESEED = {}; // level index -> another seed, for a level that turned out too hard
+function extraLevel(w, slot) {
+  const [world, boss, , , , A, B, kind, rules = {}] = EXTRA[w], i = 50 + w * 5 + slot, r = seeded(9000 + i * 31 + (RESEED[i] || 0) * 7919), th = 'x' + w, foes = w < 6 ? 'wwj' : 'wwjb', m = () => foes[r(foes.length)];
+  const low = b => { if (b.h > 4) b.up(2 - b.h); }, link = (b, k) => { // the plain stretches between the big pieces
+    low(b); if (k === 0) b.gap(2 + r(2)).f(9, `*2:4 ${m()}6`); else if (k === 1) b.up(1 + r(2)).f(9, `*2:4 ${m()}6`); else if (k === 2) b.f(12, 's7 ^5:4'); else if (k === 3) b.f(11, `k3 H4 k5 ${m()}8`); else b.f(12, `*2:5 ${m()}7 ${m()}10`); };
+  const big = (b, k) => { if (CLIMBS.includes(k)) low(b); MECH[k][2](b, r, m); };
+  const tip = slot === 0 ? MECH[A][1] : slot === 1 ? MECH[B][1] : slot === 2 && rules.wind ? 'الهوا يدفعكم وأنتوا تنطّون' : '';
+  if (slot === 4) return mk('الزعيم ' + boss, th, { ...rules, tip }, b => { b.f(16, `*3:4 ${m()}9 S6`); big(b, A); link(b, r(2)); big(b, B); low(b); b.f(8, '*2:4').boss(kind, w % 4 === 2 && !rules.ice ? (r(2) ? 1 : -1) : 0); });
+  if (slot === 3 && w % 3 === 1) return mk('سباق ' + world, th, { turbo: true, tip: 'سرعة الكيكة طول المرحلة' }, b => {
+    b.f(26, `*6:6 w14 ${m()}17 w20 *18:5`); for (let k = 0; k < 7; k++) { if (r(3) === 0) b.up(b.h > 3 ? -2 : 2); else b.gap(4 + r(2)); b.f(15 + r(4), `${k === 3 ? '!2 ' : ''}${m()}6 ${m()}9 ${r(2) ? 's12' : m() + '12'} *4:7`); } b.end(); });
+  if (slot === 3) return mk('هروب ' + world, th, { chase: 4.6 + r(4) * .1, tip: 'اركضوا!' }, b => {
+    b.f(24, '*5:6 *14:6'); for (let k = 0; k < 8; k++) { const c = r(5); low(b); if (c === 0) b.gap(2 + r(2)).f(12, '*2:5'); else if (c === 1) b.up(1).f(6).up(1).f(9, '*2:4'); else if (c === 2) b.f(15, 's8 ^6:4'); else if (c === 3) b.cr(2).f(11, '*2:4'); else b.f(17, `>4:9 *4:8`); if (k === 2 || k === 5) b.f(12, k === 2 ? '!2 S6' : '!2 *3:5'); } b.end(); });
+  const plan = slot === 0 ? [A, 0, A, 1, A] : slot === 1 ? [B, 4, B, 0, B] : [A, 0, B, 2, A, B]; if (slot < 2) plan.push(2 + r(3));
+  return mk(slot === 2 ? 'مغامرة ' + world : MECH[slot ? B : A][0] + ' ' + world, th, { ...rules, tip }, b => {
+    b.f(15, `*3:4 ${m()}11`); plan.forEach((k, n) => { if (n === 1) b.f(8, 'S3'); if (n === 3) { low(b); b.f(9, '!2 H5'); } typeof k === 'string' ? big(b, k) : link(b, k); }); low(b); b.f(8, '*2:4').end(); });
+}
+EXTRA.forEach((e, w) => { WORLDS.push(e[0]); for (let k = 0; k < 5; k++) LEVELS.push(extraLevel(w, k)); });
 for (const L of LEVELS) { for (const k of ['st', 'air', 'bt', 'pt', 'wh']) L[k] ||= []; if (L.arena && !L.boss) L.boss = { kind: 'hop', hp: BOSS_HP }; }
 const tgOn = (q, t) => (t + q.tg * 1.5) % 3 < 1.9;
 
@@ -374,4 +455,4 @@ function hitBlock(S, [x, y]) {
   } else emit(S, 'bump', x, y);
   for (const e of S.ents) if (!e.dead && 'wjb'.includes(e.k) && Math.abs(e.x - x - .5) < .9 && Math.abs(e.y - y - 1) < .2) { e.dead = true; emit(S, 'bonk', e.x, e.y + .4, e.k); }
 }
-if (typeof module !== 'undefined') module.exports = { WORLDS, LEVELS, newSim, step };
+if (typeof module !== 'undefined') module.exports = { EXTRA, WORLDS, LEVELS, newSim, step };

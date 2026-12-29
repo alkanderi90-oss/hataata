@@ -1,6 +1,6 @@
 // Original tunes and effects, synthesised in the browser. Each bar is 8 half-beats; '.' holds or rests.
 const Sound = (() => {
-  let ac, mus, sfx, mute = false, song = null, timer, pos = 0, next = 0, fast = false;
+  let ac, mus, sfx, mute = false, song = null, songId = null, timer, pos = 0, next = 0, fast = false;
   const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const midi = s => N[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0) + 12 * (+s.slice(-1) + 1), hz = m => 440 * 2 ** ((m - 69) / 12);
   const A = 'G4 . C5 D5 E5 . G5 . | F5 . D5 . B4 . G4 . | A4 . C5 E5 A5 . G5 . | F5 E5 F5 . A4 . . . | G4 . C5 D5 E5 . C5 . | A5 . F5 . D5 . F5 . | G5 F5 D5 . B4 . D5 . | C5 . E5 . C5 . . .';
@@ -20,6 +20,8 @@ const Sound = (() => {
     { m: [NI, NI], c: [cN, cN], bpm: 184, tr: -2, w: 'sawtooth' }, { m: [IC, IC, B, IC], c: [cI, cI, cB, cI], bpm: 142, tr: 7, w: 'triangle' },
     { m: [FA, FA, A, FA], c: [cF, cF, cA, cF], bpm: 158, tr: 2, w: 'square' }, { m: [BE, BE, SK, BE], c: [cH, cH, cS, cH], bpm: 134, tr: 5, w: 'triangle' }, { m: [FR, FR, A, FR], c: [cR, cR, cA, cR], bpm: 164, tr: 3, w: 'square' },
     { m: [DE, DE, NI, DE], c: [cD, cD, cN, cD], bpm: 140, tr: 2, w: 'square' }, { m: [SP, SP, SK, SP], c: [cP, cP, cS, cP], bpm: 124, tr: 3, w: 'triangle' }].map(s => ({ ...s, m: s.m.join('|').split('|').flatMap(b => b.trim().split(/\s+/)), c: s.c.join(' ').split(' ') }));
+  // Worlds from 11 on play the tune of their scenery in another key, speed and voice
+  const vary = (i, n) => { const s = SONGS[i]; return { ...s, tr: s.tr + [-3, 2, 4, -5, -1][n % 5], bpm: s.bpm * [.95, 1.05, 1, 1.08][n % 4], w: ['triangle', 'square'][(n >> 1) % 2] }; };
   function tone(f, t, d, type, v, out, f2) {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .02);
@@ -55,7 +57,7 @@ const Sound = (() => {
   return {
     unlock() { if (!ac) { ac = new (self.AudioContext || self.webkitAudioContext)(); const m = ac.createGain(), c = ac.createDynamicsCompressor(); m.gain.value = .85; mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = mute ? 0 : .5; sfx.gain.value = mute ? 0 : .8; mus.connect(c); sfx.connect(c); c.connect(m).connect(ac.destination);
       nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(tick, 40); } if (ac.state !== 'running' && !document.hidden) ac.resume(); },
-    play(i) { const s = i === null ? null : SONGS[i]; if (s === song) return; song = s; pos = 0; fast = false; }, fast(v) { fast = v; },
+    play(i, n) { const id = i === null ? null : i + '/' + (n ?? ''); if (id === songId) return; songId = id; song = i === null ? null : n === undefined ? SONGS[i] : vary(i, n); pos = 0; fast = false; }, fast(v) { fast = v; },
     fx(k, v) { if (!ac || mute || !FX[k]) return; const t = ac.currentTime; if (t - (last[k] ?? -1) < .04) return; last[k] = t; FX[k](v); },
     duck(v) { if (ac && !mute) mus.gain.setTargetAtTime(v ? .16 : .5, ac.currentTime, .08); }, mute(v) { mute = v; if (ac) { mus.gain.value = v ? 0 : .5; sfx.gain.value = v ? 0 : .8; } },
     sleep(v) { if (ac) v ? ac.suspend() : ac.resume(); }, songs: SONGS };

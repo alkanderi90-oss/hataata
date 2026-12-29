@@ -115,11 +115,11 @@ const mCake = () => proto('cake', () => {
 const mHeart = () => proto('heart', () => bake([[heartGeo(.42, .16), '#ffc531', 0, 0, 0, { o: 0 }], [ball(.05, 1.4, 1, .5), '#fff6cf', -.11, .1, .16, { o: 0 }]], false));
 const eyes = (y, z, d, r = .07, brow = '#3a1c28') => [-1, 1].flatMap(s => [[ball(r, 1, 1.2, .5), '#fff', s * d, y, z, { o: 0 }], [ball(r * .55, 1, 1.2, .5), '#3a1c28', s * d * .85, y - .01, z + r * .4, { o: 0 }],
   [cap(r * .24, r * 1.7), brow, s * d, y + r * 1.5, z + .02, { o: 0, r: [0, 0, Math.PI / 2 + s * .4] }]]);
-function monster(k, boss) {
+function monster(k, boss, hue) {
   if (k === 'S') return mStraw(); if (k === 'C') return mCake();
-  const [c1, c2, c3] = { hop: ['#5b4bc4', '#b9aef5', '#3d2f96'], roll: ['#b8622b', '#f3c07f', '#7d3d17'], slam: ['#6fb8ee', '#e4f5ff', '#3f7fb8'], split: ['#5cc96a', '#cff5c4', '#2f8a45'], king: ['#c23a6b', '#ffc1d6', '#7f1d44'],
-    gum: ['#ff6fae', '#ffd0e4', '#c23a7d'], spit: ['#ff7a4d', '#ffe0b8', '#c9482a'], fan: ['#8b5cf0', '#ffe27a', '#e2467e'], dig: ['#d79a4a', '#fbe3b0', '#8f5a22'], final: ['#3d3a8c', '#9fe8ff', '#ff5ca8'] }[boss] || [];
-  return proto('m' + k + (k === 'K' ? boss : ''), () => ({
+  const [c1, c2, c3] = ({ hop: ['#5b4bc4', '#b9aef5', '#3d2f96'], roll: ['#b8622b', '#f3c07f', '#7d3d17'], slam: ['#6fb8ee', '#e4f5ff', '#3f7fb8'], split: ['#5cc96a', '#cff5c4', '#2f8a45'], king: ['#c23a6b', '#ffc1d6', '#7f1d44'],
+    gum: ['#ff6fae', '#ffd0e4', '#c23a7d'], spit: ['#ff7a4d', '#ffe0b8', '#c9482a'], fan: ['#8b5cf0', '#ffe27a', '#e2467e'], dig: ['#d79a4a', '#fbe3b0', '#8f5a22'], final: ['#3d3a8c', '#9fe8ff', '#ff5ca8'] }[boss] || []).map((c, n) => hue === undefined ? c : `hsl(${hue}, ${[68, 88, 62][n]}%, ${[56, 86, 34][n]}%)`);
+  return proto('m' + k + (k === 'K' ? boss + (hue ?? '') : ''), () => ({
     i: () => bake([[cone(.24, .85, 14), '#9fe6ff', 0, .42, 0, { r: [Math.PI, 0, 0] }], [ball(.26, 1, .55, 1), '#ff9dc4', 0, .85, 0], [cap(.05, .4), '#fff', 0, 1.2, 0]]),
     r: () => bake([[ball(.24), '#ffd23f', 0, .35, 0], ...[0, 1, 2, 3, 4].map(i => { const a = i * 1.2566; return [cone(.17, .32, 10), '#ffd23f', Math.sin(a) * .28, .35 + Math.cos(a) * .28, 0, { r: [0, 0, -a] }]; }), [ball(.035), '#3a1c28', -.08, .38, .22, { o: 0 }], [ball(.035), '#3a1c28', .08, .38, .22, { o: 0 }]]),
     w: () => bake([[ball(.45, 1, .82, .9), '#9a6be0', 0, .42, 0], ...[-1, 1].map(s => [ball(.13, 1, .6, 1.4), '#6a3fb0', s * .2, .08, .08]), ...eyes(.5, .37, .15, .09), [ring(.07, .018, Math.PI), '#3a1c28', 0, .27, .4, { o: 0 }],
@@ -166,6 +166,11 @@ const THEMES = {
   sky: { sky: ['#f58bb0', '#ffe3c4'], fog: '#ffd3cf', top: '#ffffff', drip: '#f3ecff', cake: ['#c9b6f5', '#ab93e6', '#ffffff'], sea: '#fff3f3', hills: ['#ffc4d6', '#ffd9c9', '#e7c3f2'], sun: '#ffe2d0', amb: 1.3, key: 2.1 },
   night: { sky: ['#1a1450', '#6b4aa8'], fog: '#4f3b91', top: '#7be0d0', drip: '#5cc9bc', cake: ['#7a58c2', '#61429f', '#ff86c0'], sea: '#372a7c', hills: ['#41318c', '#35277a', '#5540a3'], sun: '#cfd4ff', amb: 1.25, key: 1.7 },
 };
+// The worlds from 11 on borrow a scenery kind and get their own colours from four hues
+const hsl = (h, s, l) => `hsl(${(h + 720) % 360}, ${s}%, ${l}%)`;
+EXTRA.forEach(([, , kind, [sky, top, cake, hill], dark], w) => { THEMES['x' + w] = dark
+  ? { kind, dark: 1, sky: [hsl(sky, 55, 15), hsl(sky + 15, 45, 42)], fog: hsl(sky + 8, 42, 34), top: hsl(top, 72, 72), drip: hsl(top, 64, 61), cake: [hsl(cake, 45, 48), hsl(cake, 46, 39), hsl(top + 140, 75, 72)], sea: hsl(sky, 48, 27), hills: [hsl(hill, 42, 38), hsl(hill + 14, 40, 32), hsl(hill - 14, 40, 44)], sun: '#e2e4ff', amb: 1.32, key: 1.8 }
+  : { kind, sky: [hsl(sky, 82, 66), hsl(sky + 14, 90, 92)], fog: hsl(sky + 8, 80, 88), top: hsl(top, 84, 76), drip: hsl(top, 78, 66), cake: [hsl(cake, 74, 74), hsl(cake, 60, 60), hsl(top + 150, 80, 78)], sea: hsl(sky - 25, 72, 76), hills: [hsl(hill, 52, 63), hsl(hill + 12, 46, 56), hsl(hill - 12, 58, 71)], sun: '#fff6e6', amb: 1.26, key: 2.2 }; });
 function rnd(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function skyTex(th) {
   const c = document.createElement('canvas'); c.width = 16; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
@@ -210,11 +215,11 @@ function decor(th, kind, R) {
     : [[ball(.45 * s, 1.1, .8, 1), '#3aa89a', 0, .3, 0], ...[[-.2, .5], [.25, .55], [.05, .25]].map(a => [ball(.08), '#ff9be0', a[0], a[1], .42 * s, { o: 0 }])];
 }
 function buildWorld(i) {
-  const L = LEVELS[i], th = THEMES[L.theme], dark = L.theme === 'night' || th.dark, g = new T.Group(), R = rnd(77 + i), end = L.g[L.g.length - 1][1];
+  const L = LEVELS[i], th = THEMES[L.theme], kind = th.kind || L.theme, dark = kind === 'night' || th.dark, g = new T.Group(), R = rnd(77 + i), end = L.g[L.g.length - 1][1];
   L.g.forEach(([a, b, h], n) => { g.add(slab(th, a, b, h, R));
-    for (let x = a + 1.2; x < b - 1; x += 3.2 + R() * 3) { const d = bake(decor(th, L.theme, R)); d.position.set(x, h, -1.35); d.scale.setScalar(.8); g.add(d); (g.userData.decor ||= []).push(d); } });
+    for (let x = a + 1.2; x < b - 1; x += 3.2 + R() * 3) { const d = bake(decor(th, kind, R)); d.position.set(x, h, -1.35); d.scale.setScalar(.8); g.add(d); (g.userData.decor ||= []).push(d); } });
   for (const [x, y] of L.sp) { const m = mBramble(); m.position.set(x + .5, y, 0); g.add(m); }
-  for (const [a, b, y] of L.st) g.add(bake([[ball(1, (b - a) / 2, .07, 1), L.theme === 'beach' ? '#e0a83c' : L.theme === 'desert' ? '#8f4a1c' : '#d67a00', (a + b) / 2, y, .15, { o: 0 }], ...[.2, .5, .78].map((k, i) => [ball(.13), '#ffcf5c', a + (b - a) * k, y + .03, .4 - i * .3, { o: 0 }])], false));
+  for (const [a, b, y] of L.st) g.add(bake([[ball(1, (b - a) / 2, .07, 1), kind === 'beach' ? '#e0a83c' : kind === 'desert' ? '#8f4a1c' : '#d67a00', (a + b) / 2, y, .15, { o: 0 }], ...[.2, .5, .78].map((k, i) => [ball(.13), '#ffcf5c', a + (b - a) * k, y + .03, .4 - i * .3, { o: 0 }])], false));
   const ud = g.userData, glow = (c, o = 1) => new T.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o === 1 });
   ud.belt = L.bt.flatMap(([a, b, y, d]) => { const w = b - a; g.add(bake([[rbox(w, .14, 2.3, .06), '#4b4f73', a + w / 2, y + .02, .1], ...[a + .1, b - .1].map(x => [new T.CylinderGeometry(.16, .16, 2.4, 14), '#ffc531', x, y, .1, { r: [Math.PI / 2, 0, 0] }])]));
     return [...Array(Math.floor(w / 1.3))].map((_, k, l) => { const m = new T.Mesh(new T.CircleGeometry(.34, 3).rotateZ(d < 0 ? Math.PI : 0).rotateX(-Math.PI / 2), glow('#ffd23f')); m.userData = { a: a + .4, w: w - .8, k: k / l.length, d }; m.position.set(a, y + .11, .45); g.add(m); return m; }); });
@@ -226,7 +231,7 @@ function buildWorld(i) {
   g.userData.air = L.air.flatMap(([x, w, y, gey]) => gey ? [] : [0, 1, 2, 3, 4].map(k => { const m = new T.Mesh(ring(w / 2 - .3, .07).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6 })); m.position.set(x + w / 2, 0, -.2); m.userData = { y0: -1, y1: y, k: k / 5 }; g.add(m); return m; }));
   const far = new T.Group(); g.add(far);
   for (let x = -20; x < end + 20; x += 7) for (let k = 0; k < 3; k++) {
-    const r = 3.4 + R() * 3, m = bake([[ball(r, 1.3, 1, .8), th.hills[(k + (x / 7 | 0)) % 3 | 0] || th.hills[k]]], false); if (L.theme === 'sky') m.scale.y = .7; m.position.set(x + R() * 6, -1.6 - k * .2, -9 - k * 7); far.add(m);
+    const r = 3.4 + R() * 3, m = bake([[ball(r, 1.3, 1, .8), th.hills[(k + (x / 7 | 0)) % 3 | 0] || th.hills[k]]], false); if (kind === 'sky') m.scale.y = .7; m.position.set(x + R() * 6, -1.6 - k * .2, -9 - k * 7); far.add(m);
   }
   for (let x = -20; x < end + 30; x += 6.5) { const c = dark ? (th.dark ? '#5a62c8' : '#8c79d6') : '#ffffff', s = .7 + R() * .8, m = bake([[ball(1.1), c, 0, 0, 0, { o: 0 }], [ball(.8), c, 1.1, -.2, 0, { o: 0 }], [ball(.75), c, -1.1, -.25, 0, { o: 0 }], [ball(.6), c, .5, .6, 0, { o: 0 }]], false); m.position.set(x, 9 + R() * 8, -16 - R() * 12); m.scale.set(s * 1.2, s, s * .6); m.userData.drift = .1 + R() * .25; m.userData.x = x; g.add(m); (g.userData.clouds ||= []).push(m); }
   if (dark) { const m = new T.InstancedMesh(new T.SphereGeometry(.09, 6, 5), geoCache.starM ||= new T.MeshBasicMaterial({ color: '#fff6c9', fog: false }), 90), M = new T.Matrix4(); m.frustumCulled = false; // one draw call for all the stars
