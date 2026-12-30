@@ -63,9 +63,9 @@ const Sound = (() => {
     fx(k, v) { if (!ac || mute || !FX[k]) return; const t = ac.currentTime; if (t - (last[k] ?? -1) < .04) return; last[k] = t; FX[k](v); },
     // The panda says her line and the bear answers; a berry eaten while they are still talking does not start it again
     berry() {
-      if (!ac || mute || !voices[0] || !voices[1] || ac.currentTime < talk) return; let t = ac.currentTime + .3;
-      for (const b of voices) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g).connect(sfx); s.start(t); t += b.duration + .12; }
-      talk = t; under.gain.setTargetAtTime(.45, ac.currentTime + .25, .06); under.gain.setTargetAtTime(1, t, .15);
+      if (!ac || mute || !voices[0] || !voices[1] || ac.currentTime < talk) return; let t = ac.currentTime + .18;
+      for (const b of voices) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g).connect(sfx); s.start(t); t += b.duration + .05; }
+      talk = t; under.gain.setTargetAtTime(.45, ac.currentTime + .13, .05); under.gain.setTargetAtTime(1, t, .15);
     },
     duck(v) { if (ac && !mute) mus.gain.setTargetAtTime(v ? .16 : .5, ac.currentTime, .08); }, mute(v) { mute = v; if (ac) { mus.gain.value = v ? 0 : .5; sfx.gain.value = v ? 0 : .8; } },
     sleep(v) { if (ac) v ? ac.suspend() : ac.resume(); }, songs: SONGS };
