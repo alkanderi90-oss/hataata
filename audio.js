@@ -40,6 +40,8 @@ const Sound = (() => {
     }
   }
   const seq = (a, d, type, v) => a.forEach((n, i) => tone(hz(midi(n)), ac.currentTime + i * d, d * 1.6, type, v, sfx));
+  const voices = []; let talk = 0, under; // under: turns the music down while they talk, apart from mute and pause
+  function loadVoices() { VOICES.forEach((v, i) => ac.decodeAudioData(Uint8Array.from(atob(v), c => c.charCodeAt(0)).buffer, b => { voices[i] = b; }, () => {})); }
   let last = {}, chain = 0;
   const FX = {
     jump: v => { const p = v ? 420 : 310; tone(p, ac.currentTime, .17, 'square', .07, sfx, p * 2); }, land: () => noise(ac.currentTime, .07, .1, sfx, 500, 'lowpass'),
@@ -55,10 +57,16 @@ const Sound = (() => {
     win: () => { seq(['C5', 'E5', 'G5', 'E5', 'A5', 'G5', 'B5', 'C6'], .13, 'square', .08); seq(['C3', 'C3', 'E3', 'E3', 'F3', 'G3', 'G3', 'C4'], .13, 'triangle', .22); }, bossDead: () => { seq(['C6', 'G5', 'E5', 'C5', 'E5', 'G5', 'C6'], .09, 'square', .08); noise(ac.currentTime, .6, .3, sfx, 400, 'lowpass'); }, star: v => seq([['E5', 'G5', 'C6'][v || 0], ['G5', 'C6', 'E6'][v || 0]], .08, 'triangle', .2),
   };
   return {
-    unlock() { if (!ac) { ac = new (self.AudioContext || self.webkitAudioContext)(); const m = ac.createGain(), c = ac.createDynamicsCompressor(); m.gain.value = .85; mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = mute ? 0 : .5; sfx.gain.value = mute ? 0 : .8; mus.connect(c); sfx.connect(c); c.connect(m).connect(ac.destination);
-      nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(tick, 40); } if (ac.state !== 'running' && !document.hidden) ac.resume(); },
+    unlock() { if (!ac) { ac = new (self.AudioContext || self.webkitAudioContext)(); const m = ac.createGain(), c = ac.createDynamicsCompressor(); m.gain.value = .85; mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = mute ? 0 : .5; sfx.gain.value = mute ? 0 : .8; under = ac.createGain(); mus.connect(under).connect(c); sfx.connect(c); c.connect(m).connect(ac.destination);
+      nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(tick, 40); loadVoices(); } if (ac.state !== 'running' && !document.hidden) ac.resume(); },
     play(i, n) { const id = i === null ? null : i + '/' + (n ?? ''); if (id === songId) return; songId = id; song = i === null ? null : n === undefined ? SONGS[i] : vary(i, n); pos = 0; fast = false; }, fast(v) { fast = v; },
     fx(k, v) { if (!ac || mute || !FX[k]) return; const t = ac.currentTime; if (t - (last[k] ?? -1) < .04) return; last[k] = t; FX[k](v); },
+    // The panda says her line and the bear answers; a berry eaten while they are still talking does not start it again
+    berry() {
+      if (!ac || mute || !voices[0] || !voices[1] || ac.currentTime < talk) return; let t = ac.currentTime + .3;
+      for (const b of voices) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g).connect(sfx); s.start(t); t += b.duration + .12; }
+      talk = t; under.gain.setTargetAtTime(.45, ac.currentTime + .25, .06); under.gain.setTargetAtTime(1, t, .15);
+    },
     duck(v) { if (ac && !mute) mus.gain.setTargetAtTime(v ? .16 : .5, ac.currentTime, .08); }, mute(v) { mute = v; if (ac) { mus.gain.value = v ? 0 : .5; sfx.gain.value = v ? 0 : .8; } },
     sleep(v) { if (ac) v ? ac.suspend() : ac.resume(); }, songs: SONGS };
 })();

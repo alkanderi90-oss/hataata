@@ -75,7 +75,7 @@ function events() {
       bonk: () => { burst(e.x, e.y, 18, PINK, 6, 4, 1.2); shake = Math.max(shake, .45); },
       open: () => { V.bl[e.x + ',' + e.y].userData.b = 1; burst(e.x + .5, e.y + 1, 8, PINK, 3); const old = V.bl[e.x + ',' + e.y], m = mGift(1); m.position.copy(old.position); m.userData.b = 1; V.g.remove(old); V.g.add(m); V.bl[e.x + ',' + e.y] = m; },
       bump: () => { const b = V.bl[e.x + ',' + e.y]; if (b) b.userData.b = .6; }, break: () => { burst(e.x, e.y, 16, ['#d99a55', '#6b3a24', '#f3c98b'], 5, 4, 1.4); shake = Math.max(shake, .25); },
-      grow: () => { say('كبرتوا!'); burst(e.x, e.y + .8, 22, ['#f2304f', '#ff9dbb', '#fff'], 5); }, shrink: () => { shake = .5; burst(e.x, e.y + .6, 12, ['#f2304f', '#fff'], 4); },
+      grow: () => { Sound.berry(); say('كبرتوا!'); burst(e.x, e.y + .8, 22, ['#f2304f', '#ff9dbb', '#fff'], 5); }, shrink: () => { shake = .5; burst(e.x, e.y + .6, 12, ['#f2304f', '#fff'], 4); },
       cake: () => { say('سرعة الكيكة!'); Sound.fast(true); burst(e.x, e.y + .8, 30, PINK, 7, 3, 1.3); shake = .35; }, cakeEnd: () => Sound.fast(false),
       boing: () => { squash = -.4; const j = V.jl.find(j => Math.abs(j.position.x - e.x) < .1); if (j) j.userData.b = 1; burst(e.x, e.y + .5, 8, ['#ffb067', '#fff'], 3); },
       crumble: () => burst(e.x, e.y, 12, ['#f3c98b', '#fff'], 3, 1), slam: () => { shake = Math.max(shake, .55); burst(e.x, e.y, 12, ['#fff', '#7be0d0'], 5, 1); },
